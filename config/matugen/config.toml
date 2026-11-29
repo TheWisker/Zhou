@@ -71,7 +71,7 @@ type = 'SchemeExpressive'
 [templates.kitty]
 # <==================================================================>
 input_path = './templates/kitty.colors'
-output_path = '~/.config/matugen/out/kitty.colors'
+output_path = './out/kitty.colors'
 post_hook = './scripts/kitty.sh'
 type = 'SchemeExpressive'
 # <==================================================================>
@@ -97,7 +97,7 @@ type = 'SchemeExpressive'
 [templates.vscode]
 # <==================================================================>
 input_path = './templates/vscode-colors.json'
-output_path = '~/.cache/matugen/vscode-colors.json'
+output_path = './../../.cache/matugen/vscode-colors.json'
 type = 'SchemeExpressive'
 # <==================================================================>
 [templates.colors_sh]
@@ -113,7 +113,7 @@ type = 'SchemeExpressive'
 # <==================================================================>
 input_path = './templates/images/stellarch.svg'
 output_path = './out/images/stellarch.svg'
-post_hook = 'rsvg-convert -w 150 ~/.config/matugen/out/images/stellarch.svg -o ~/.config/matugen/out/images/stellarch.png; rsvg-convert -w 1500 ~/.config/matugen/out/images/stellarch.svg -o ~/.config/matugen/out/images/stellarch_hq.png'
+post_hook = 'rsvg-convert -w 150 ./out/images/stellarch.svg -o ./out/images/stellarch.png; rsvg-convert -w 1500 ./out/images/stellarch.svg -o ./out/images/stellarch_hq.png'
 type = 'SchemeExpressive'
 # <==================================================================>
 [templates.svgs]
@@ -127,6 +127,6 @@ type = 'SchemeExpressive'
 # <==================================================================>
 input_path = './templates/images/vinyl.svg'
 output_path = './out/images/vinyl.svg'
-post_hook = 'rsvg-convert -w 100 ~/.config/matugen/out/images/vinyl.svg -o ~/.config/matugen/out/images/vinyl.png'
+post_hook = 'rsvg-convert -w 100 ./out/images/vinyl.svg -o ./out/images/vinyl.png'
 type = 'SchemeExpressive'
 # <==================================================================>
