@@ -71,7 +71,7 @@ type = 'SchemeExpressive'
 [templates.kitty]
 # <==================================================================>
 input_path = './templates/kitty.colors'
-output_path = './out/kitty.colors'
+output_path = '~/.config/matugen/out/kitty.colors'
 post_hook = './scripts/kitty.sh'
 type = 'SchemeExpressive'
 # <==================================================================>
@@ -104,7 +104,7 @@ type = 'SchemeExpressive'
 # <==================================================================>
 input_path = './templates/colors.sh'
 output_path = './out/colors.sh'
-post_hook = './scripts/amy-icons.sh; ./scripts/orchis-gtk.sh; ./scripts/chromium.sh; ./scripts/flameshot.sh'
+post_hook = './scripts/amy-icons.sh; ./scripts/orchis-gtk.sh; ./scripts/chromium.sh'
 type = 'SchemeExpressive'
 # <==================================================================>
 #  Images & Assets

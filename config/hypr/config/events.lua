@@ -35,7 +35,7 @@ on('hyprland.start', function()
     wallpaper:random()                   -- Set random wallpaper
     dispatch(exec('ironbar'))            -- Desktop bar
     dispatch(exec('hyprsunset'))         -- Nightlight filter
-    dispatch(exec('copyq'))              -- Clipboard history
+    dispatch(exec('copyq --start-server')) -- Clipboard history
     dispatch(exec(session.code_restore)) -- Restore session with prompt
 end)
 -- ======================================================>
