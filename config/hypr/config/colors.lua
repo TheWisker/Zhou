@@ -114,7 +114,7 @@ function this:update(w)
     self._update_timer = timer(function()
         -- Create the command
         local cmd = format(
-            [[cd ~/.config/matugen && matugen --quiet -m dark -r lanczos3 --prefer %s image '%s' &]],
+            [[cd ~/.config/matugen && matugen --quiet --source-color-index 0 -m dark -r lanczos3 --prefer %s image '%s' &]],
             self.preference, w
         )
         -- Execute the command

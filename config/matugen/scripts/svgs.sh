@@ -52,7 +52,7 @@ find $SEARCH_PATHS -type f -name '*.svg' -exec dash -c '
 # <====================================>
 #  Execute matugen
 # <====================================>
-matugen --config "$TEMP_CONFIG" --prefer saturation --type "$TEMPLATE_TYPE" image "$WALLPAPER_PATH"
+matugen --config "$TEMP_CONFIG" --source-color-index 0 --prefer saturation --type "$TEMPLATE_TYPE" image "$WALLPAPER_PATH"
 # <====================================>
 # Clean up the temporary config
 # <====================================>
