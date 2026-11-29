@@ -1,0 +1,132 @@
+# <==================================================================>
+
+#   ███╗   ███╗ █████╗ ████████╗██╗   ██╗ ██████╗ ███████╗███╗   ██╗
+#   ████╗ ████║██╔══██╗╚══██╔══╝██║   ██║██╔════╝ ██╔════╝████╗  ██║
+#   ██╔████╔██║███████║   ██║   ██║   ██║██║  ███╗█████╗  ██╔██╗ ██║
+#   ██║╚██╔╝██║██╔══██║   ██║   ██║   ██║██║   ██║██╔══╝  ██║╚██╗██║
+#   ██║ ╚═╝ ██║██║  ██║   ██║   ╚██████╔╝╚██████╔╝███████╗██║ ╚████║
+#   ╚═╝     ╚═╝╚═╝  ╚═╝   ╚═╝    ╚═════╝  ╚═════╝ ╚══════╝╚═╝  ╚═══╝
+
+# <==================================================================>
+#                          @Author: TheWisker
+# <==================================================================>
+#                        Matugen Configuration
+# <==================================================================>
+[config]
+# <==================================================================>
+#  Whether to check for updates on run
+# <==================================================================>
+version_check = false
+# <==================================================================>
+#  Whether to cache colorschemes for images
+# <==================================================================>
+caching = true
+# <==================================================================>
+[config.wallpaper]
+# <==================================================================>
+#  Whether to set the wallpaper or not
+# <==================================================================>
+set = false
+# <==================================================================>
+#  Command to set wallpaper (we dont use this)
+# <==================================================================>
+command = 'true'
+# <==================================================================>
+#  TEMPLATES
+# <==================================================================>
+#  Styles & Configs
+# <==================================================================>
+[templates.hyprland]
+# <==================================================================>
+input_path = './templates/hyprland.lua'
+output_path = './out/hyprland.lua'
+post_hook = 'hyprctl eval "require(\"config.colors\"):refresh()"'
+type = 'SchemeExpressive'
+# <==================================================================>
+[templates.dunst]
+# <==================================================================>
+input_path = './templates/dunst.conf'
+output_path = './out/dunst.conf'
+post_hook = 'dunstctl reload'
+type = 'SchemeExpressive'
+# <==================================================================>
+[templates.hyprlock]
+# <==================================================================>
+input_path = './templates/hyprlock.conf'
+output_path = './out/hyprlock.conf'
+type = 'SchemeExpressive'
+# <==================================================================>
+[templates.cairo]
+# <==================================================================>
+input_path = './templates/cairo.lua'
+output_path = './out/cairo.lua'
+type = 'SchemeExpressive'
+# <==================================================================>
+[templates.ironbar]
+# <==================================================================>
+input_path = './templates/ironbar.css'
+output_path = './out/ironbar.css'
+type = 'SchemeExpressive'
+# <==================================================================>
+[templates.kitty]
+# <==================================================================>
+input_path = './templates/kitty.colors'
+output_path = './out/kitty.colors'
+post_hook = './scripts/kitty.sh'
+type = 'SchemeExpressive'
+# <==================================================================>
+[templates.rofi]
+# <==================================================================>
+input_path = './templates/rofi.cls'
+output_path = './out/rofi.cls'
+type = 'SchemeExpressive'
+# <==================================================================>
+[templates.hyprtoolkit]
+# <==================================================================>
+input_path = './templates/hyprtoolkit.cls'
+output_path = './out/hyprtoolkit.cls'
+type = 'SchemeExpressive'
+# <==================================================================>
+[templates.cavasik]
+# <==================================================================>
+input_path = './templates/colors.cavasik'
+output_path = './out/colors.cavasik'
+post_hook = './scripts/cavasik.sh'
+type = 'SchemeExpressive'
+# <==================================================================>
+[templates.vscode]
+# <==================================================================>
+input_path = './templates/vscode-colors.json'
+output_path = '~/.cache/matugen/vscode-colors.json'
+type = 'SchemeExpressive'
+# <==================================================================>
+[templates.colors_sh]
+# <==================================================================>
+input_path = './templates/colors.sh'
+output_path = './out/colors.sh'
+post_hook = './scripts/amy-icons.sh; ./scripts/orchis-gtk.sh; ./scripts/chromium.sh; ./scripts/flameshot.sh'
+type = 'SchemeExpressive'
+# <==================================================================>
+#  Images & Assets
+# <==================================================================>
+[templates.stellarch_logo]
+# <==================================================================>
+input_path = './templates/images/stellarch.svg'
+output_path = './out/images/stellarch.svg'
+post_hook = 'rsvg-convert -w 150 ~/.config/matugen/out/images/stellarch.svg -o ~/.config/matugen/out/images/stellarch.png; rsvg-convert -w 1500 ~/.config/matugen/out/images/stellarch.svg -o ~/.config/matugen/out/images/stellarch_hq.png'
+type = 'SchemeExpressive'
+# <==================================================================>
+[templates.svgs]
+# <==================================================================>
+input_path = './templates/svgs.sh'
+output_path = './out/svgs.sh'
+post_hook = './scripts/svgs.sh; sleep 1; pkill ironbar; sleep 1; ironbar &>/dev/null &'
+type = 'SchemeExpressive'
+# <==================================================================>
+[templates.vinyl_img]
+# <==================================================================>
+input_path = './templates/images/vinyl.svg'
+output_path = './out/images/vinyl.svg'
+post_hook = 'rsvg-convert -w 100 ~/.config/matugen/out/images/vinyl.svg -o ~/.config/matugen/out/images/vinyl.png'
+type = 'SchemeExpressive'
+# <==================================================================>

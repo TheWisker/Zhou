@@ -1,0 +1,145 @@
+# <==============================================>
+
+#   ██████╗ ██╗   ██╗███╗   ██╗███████╗████████╗
+#   ██╔══██╗██║   ██║████╗  ██║██╔════╝╚══██╔══╝
+#   ██║  ██║██║   ██║██╔██╗ ██║███████╗   ██║
+#   ██║  ██║██║   ██║██║╚██╗██║╚════██║   ██║
+#   ██████╔╝╚██████╔╝██║ ╚████║███████║   ██║
+#   ╚═════╝  ╚═════╝ ╚═╝  ╚═══╝╚══════╝   ╚═╝
+
+# <==============================================>
+#               @Author: TheWisker
+# <==============================================>
+#        Notification Daemon Configuration
+# <==============================================>
+[global]
+# <==============================================>
+#  [Global] Display & Wayland Layer:
+# <==============================================>
+# Display notifications on the monitor with mouse focus
+follow = mouse
+# Render notifications on the highest layer (above fullscreen windows)
+layer = overlay
+# <==============================================>
+#  [Global] Geometry & Layout:
+# <==============================================>
+# Anchor point on the screen
+origin = top-right
+# Distance from the screen edges (horizontal, vertical) in pixels
+offset = (20, 20)
+# Dynamic width limits (min, max) in pixels
+width = (0, 640)
+# Dynamic height limits (min, max) in pixels
+height = (0, 180)
+# Maximum number of notifications visible simultaneously (0 = no limit)
+notification_limit = 9
+# Show count of queued notifications exceeding notification_limit
+indicate_hidden = true
+# Space between separate notification boxes in pixels
+gap_size = 10
+# Vertical text padding inside the notification box
+padding = 12
+# Horizontal text and icon padding inside the notification box
+horizontal_padding = 12
+# Border thickness around the notification box in pixels
+frame_width = 2
+# Corner rounding radius in pixels (0 = sharp corners)
+corner_radius = 8
+# Corners to apply rounding to
+corners = all
+# Divider line height between notifications (ignored when gap_size > 0)
+separator_height = 2
+# <==============================================>
+#  [Global] Progress Bar (OSD):
+# <==============================================>
+# Enable native progress bar rendering
+progress_bar = true
+# Horizontal alignment of the progress bar inside the notification
+progress_bar_horizontal_alignment = center
+# Thickness of the progress bar including its frame
+progress_bar_height = 10
+# Minimum width of the progress bar in pixels
+progress_bar_min_width = 200
+# Maximum width of the progress bar in pixels
+progress_bar_max_width = 420
+# Border thickness around the progress bar
+progress_bar_frame_width = 1
+# Corner rounding radius for the progress bar
+progress_bar_corner_radius = 4
+# Corners of the progress bar to apply rounding to
+progress_bar_corners = all
+# <==============================================>
+#  [Global] Typography & Formatting:
+# <==============================================>
+# Font family and point size
+font = "Iosevka Nerd Font 11"
+# Additional spacing between lines (0 = default font height)
+line_height = 0
+# Parse HTML/Pango markup inside incoming notification bodies
+markup = full
+# Notification text template (%a = appname, %s = summary, %b = body)
+format = "<b>[%a] %s</b>\n%b"
+# Vertical alignment of text and icon inside the box
+vertical_alignment = center
+# Respect newline characters inside notification bodies
+ignore_newline = false
+# Append indicators: (A) for actions and (U) for URLs
+show_indicators = true
+# <==============================================>
+#  [Global] Icons:
+# <==============================================>
+# Icon themes to search (in order of preference)
+icon_theme = "Amy, Adwaita"
+# Search icon themes recursively (replaces legacy icon_path)
+enable_recursive_icon_lookup = true
+# Minimum and maximum icon size in pixels
+min_icon_size = 32
+max_icon_size = 64
+# Corner rounding radius for notification icons
+icon_corner_radius = 6
+# Corners of the icon to apply rounding to
+icon_corners = all
+# <==============================================>
+#  [Global] Behavior, Sorting & History:
+# <==============================================>
+# Initial pause level on startup (0 = unpaused, 100 = fully paused)
+default_pause_level = 0
+# Enable POSIX regular expressions for rule matching
+enable_posix_regex = true
+# Order notifications by urgency (critical on top)
+sort = urgency_descending
+# Merge identical notifications into a single box
+stack_duplicates = true
+# Display the counter of merged duplicate notifications
+hide_duplicate_count = false
+# Seconds before displaying notification age (-1 = disable)
+show_age_threshold = 30
+# Seconds of user inactivity before freezing timeouts (0 = managed via hypridle)
+idle_threshold = 0
+# Keep notifications popped from history visible until manually dismissed
+sticky_history = true
+# Maximum number of closed notifications stored in memory
+history_length = 100
+# Execute rule scripts even if the notification display is suppressed
+always_run_script = true
+# Allow applications to close their own notifications via D-Bus
+ignore_dbusclose = false
+# <==============================================>
+#  [Global] External Helpers & Mouse Actions:
+# <==============================================>
+# Menu command used by 'dunstctl context' to select actions/URLs
+dmenu = ~/.config/dunst/scripts/rofi-context.sh
+# Default opener for notification URLs
+browser = /usr/bin/xdg-open
+# Left click: dismiss the clicked notification
+mouse_left_click = close_current
+# Right click: open context menu
+mouse_right_click = context
+# Middle click: dismiss all visible notifications
+mouse_middle_click = close_all
+# <==============================================>
+[experimental]
+# <==============================================>
+# Pause notification timeout while hovered by the cursor
+pause_on_mouse_over = true
+# <==============================================>

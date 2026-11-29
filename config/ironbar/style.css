@@ -1,0 +1,1098 @@
+/* <========================================================> */
+
+/*   ██╗██████╗  ██████╗ ███╗   ██╗██████╗  █████╗ ██████╗    */
+/*   ██║██╔══██╗██╔═══██╗████╗  ██║██╔══██╗██╔══██╗██╔══██╗   */
+/*   ██║██████╔╝██║   ██║██╔██╗ ██║██████╔╝███████║██████╔╝   */
+/*   ██║██╔══██╗██║   ██║██║╚██╗██║██╔══██╗██╔══██║██╔══██╗   */
+/*   ██║██║  ██║╚██████╔╝██║ ╚████║██████╔╝██║  ██║██║  ██║   */
+/*   ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝   */
+
+/* <========================================================> */
+/*                     @Author: TheWisker                     */
+/* <========================================================> */
+/*                  Ironbar GTK4 Stylesheet                   */
+/* <========================================================> */
+/*  [Imports] Palette:                                        */
+/* <========================================================> */
+@import url('../matugen/out/ironbar.css');
+/* <========================================================> */
+/*  [Palette] Derived Colors:                                 */
+/* <========================================================> */
+@define-color ring_inactive mix(@primary, @surface_container, 0.45);
+@define-color pill_border alpha(@outline_variant, 0.35);
+@define-color pill_bg alpha(@surface_container, 0.45);
+@define-color pill_bg_hover alpha(@surface_container_highest, 0.60);
+@define-color popup_bg alpha(@surface_container, 0.80);
+@define-color item_bg alpha(@surface_container_high, 0.85);
+@define-color item_bg_hover alpha(@surface_container_highest, 0.85);
+@define-color raven_p alpha(mix(@primary, @primary_container, 0.55), 0.72);
+@define-color raven_s alpha(mix(@secondary, @secondary_container, 0.55), 0.72);
+@define-color raven_t alpha(mix(@tertiary, @tertiary_container, 0.55), 0.72);
+/* <========================================================> */
+/*  [Animations] Keyframes:                                   */
+/* <========================================================> */
+@keyframes pulse-urgent {
+    0% {
+        background-color: alpha(@error, 0.35);
+        border-color: @error;
+    }
+
+    50% {
+        background-color: alpha(@error, 0.85);
+        border-color: @on_error;
+    }
+
+    100% {
+        background-color: alpha(@error, 0.35);
+        border-color: @error;
+    }
+}
+/* <========================================================> */
+@keyframes submap-glow {
+    0% {
+        border-color: @tertiary;
+        background-color: @pill_bg;
+    }
+
+    50% {
+        border-color: @primary;
+        background-color: alpha(@primary, 0.15);
+    }
+
+    100% {
+        border-color: @tertiary;
+        background-color: @pill_bg;
+    }
+}
+/* <========================================================> */
+@keyframes pill-appear {
+    0% {
+        opacity: 0;
+        min-width: 0px;
+        padding-left: 0px;
+        padding-right: 0px;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+/* <========================================================> */
+/*  [Styles] Global Base:                                     */
+/* <========================================================> */
+window, .popup {
+    font-size: 11px;
+    font-weight: 600;
+    font-family: 'Iosevka Nerd Font';
+    color: @primary;
+}
+/* <========================================================> */
+window, popover,
+.background, window.background, popover.background,
+popover > contents, popover > arrow,
+#bar, #bar #start, #bar #center, #bar #end,
+.container, .widget-container,
+.popup, .popup-custom,
+tooltip, tooltip.background,
+#workspaces-box, .popup-clock {
+    background: transparent;
+    background-color: transparent;
+    background-image: none;
+    box-shadow: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+/* <========================================================> */
+#bar button, #bar label, #bar image,
+#osd-bar label, #pm-bar button {
+    border: none;
+    background: none;
+    box-shadow: none;
+    text-shadow: none;
+    outline: none;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    min-height: 0;
+    color: @primary;
+}
+/* <========================================================> */
+button {
+    border-radius: 999px;
+    transition: background-color 300ms cubic-bezier(0.22, 1.0, 0.36, 1.0),
+        color 280ms cubic-bezier(0.4, 0.0, 0.2, 1.0),
+        border-color 520ms cubic-bezier(0.22, 1.0, 0.36, 1.0),
+        box-shadow 520ms cubic-bezier(0.22, 1.0, 0.36, 1.0),
+        min-width 280ms cubic-bezier(0.22, 1.0, 0.36, 1.0),
+        padding 280ms cubic-bezier(0.22, 1.0, 0.36, 1.0);
+}
+/* <========================================================> */
+/*  [Styles] Tooltips:                                        */
+/* <========================================================> */
+tooltip > box, tooltip.background > box {
+    margin-top: 10px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background-color: @popup_bg;
+    border: 1.5px solid @pill_border;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+}
+/* <========================================================> */
+/*  [Styles] Pill Containers:                                 */
+/* <========================================================> */
+#distro-box, #sysinfo-box, #submapip-box, #cavasik-box,
+#window-box, #title-box, #layout-box, #tray-box, #raven-box,
+#comms-box, #battery-box, #vol-box, #clock-box {
+    margin: 0 4px;
+    padding: 1px 10px;
+    border-radius: 999px;
+    background-color: @pill_bg;
+    border: 2px solid @pill_border;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+    transition: background-color 500ms cubic-bezier(0.22, 1.0, 0.36, 1.0),
+        background-image 500ms cubic-bezier(0.22, 1.0, 0.36, 1.0),
+        border-color 1000ms cubic-bezier(0.22, 1.0, 0.36, 1.0),
+        border-width 250ms cubic-bezier(0.22, 1.0, 0.36, 1.0),
+        box-shadow 550ms cubic-bezier(0.22, 1.0, 0.36, 1.0),
+        padding 500ms cubic-bezier(0.22, 1.0, 0.36, 1.0);
+}
+/* <========================================================> */
+#distro-box:hover, #sysinfo-box:hover, #submapip-box:hover, #cavasik-box:hover,
+#window-box:hover, #title-box:hover, #layout-box:hover, #tray-box:hover, #raven-box:hover,
+#comms-box:hover, #battery-box:hover, #vol-box:hover, #clock-box:hover {
+    background-color: @pill_bg_hover;
+    border-color: alpha(@primary, 0.85);
+    box-shadow: 0 0 8px alpha(@primary, 0.35);
+}
+/* <========================================================> */
+/*  [Styles] Circular Pill Containers:                        */
+/* <========================================================> */
+#distro-box, #layout-box {
+    padding: 1px 5px;
+}
+/* <========================================================> */
+#submapip-box {
+    padding: 1px 0;
+}
+/* <========================================================> */
+#raven-box, #tray-box {
+    padding: 1px 0;
+}
+/* <========================================================> */
+#window-box {
+    padding: 1px 7px;
+}
+/* <========================================================> */
+#vol-box {
+    padding: 1px 0;
+}
+/* <========================================================> */
+#clock-box {
+    padding: 1px 0;
+}
+/* <========================================================> */
+/*  [Styles] Workspaces:                                      */
+/* <========================================================> */
+#workspaces-box {
+    padding: 9px 2px;
+}
+/* <========================================================> */
+#bar .workspaces .item {
+    margin: 0 4px;
+    font-size: 0px;
+    min-width: 8px;
+    min-height: 8px;
+    color: transparent;
+    background-color: @ring_inactive;
+    border: 6px solid @ring_inactive;
+    transition: background-color 500ms cubic-bezier(0.22, 1.0, 0.36, 1.0),
+        border-color 500ms cubic-bezier(0.22, 1.0, 0.36, 1.0),
+        box-shadow 450ms cubic-bezier(0.22, 1.0, 0.36, 1.0);
+}
+/* <========================================================> */
+#bar .workspaces .item label {
+    font-size: 0px;
+    color: transparent;
+}
+/* <========================================================> */
+#bar .workspaces .item.inactive:not(.populated) {
+    /* Wait for 20.0 */
+    background-color: transparent;
+}
+/* <========================================================> */
+#bar .workspaces .item.inactive.populated {
+    background-color: @ring_inactive;
+}
+/* <========================================================> */
+#bar .workspaces .item.visible {
+    background-color: @tertiary;
+    border-color: @tertiary;
+}
+/* <========================================================> */
+#bar .workspaces .item.focused {
+    background-color: @primary;
+    border-color: @primary;
+    box-shadow: 0 0 6px alpha(@primary, 0.50);
+}
+/* <========================================================> */
+#workspaces-custom.ws-empty .workspaces .item.focused {
+    background-color: transparent;
+}
+/* <========================================================> */
+#bar .workspaces .item.urgent {
+    background-color: @error;
+    border-color: @error;
+    animation: pulse-urgent 1.2s ease-in-out infinite;
+}
+/* <========================================================> */
+#bar .workspaces .item:hover {
+    border-color: @secondary;
+}
+/* <========================================================> */
+#bar .workspaces .item:not(.inactive):not(.empty):hover {
+    background-color: @secondary;
+}
+/* <========================================================> */
+#workspaces-custom.ws-empty .workspaces .item.focused:hover {
+    background-color: transparent;
+}
+/* <========================================================> */
+/*  [Styles] System Info:                                     */
+/* <========================================================> */
+#sysinfo-box {
+    padding: 0 8px;
+}
+/* <========================================================> */
+#bar #sysinfo, #bar #sysinfo .item {
+    margin: 0 1px;
+    line-height: 1;
+    font-size: 13px;
+    font-weight: 1000;
+    font-family: 'Font Awesome 7 Free', 'Iosevka Nerd Font';
+}
+/* <========================================================> */
+/*  [Styles] Submap & Pips:                                   */
+/* <========================================================> */
+#submapip-box {
+    padding: 0 4px;
+    border-color: @tertiary;
+    background-image: linear-gradient(45deg, @raven_p 15%, @raven_s 35%, @raven_t 85%);
+    animation: submap-glow 1s ease-in-out infinite;
+}
+/* <========================================================> */
+#bar #submap {
+    padding: 0 8px;
+    font-size: 12px;
+    font-weight: 1000;
+    text-transform: uppercase;
+    color: @tertiary;
+}
+/* <========================================================> */
+#bar #pip-desktop, #bar #pip-hidden, #bar #pip-secret {
+    margin: 0 -15px 0 -3px;
+    padding: 0 4px;
+    font-size: 24px;
+    transition: color 280ms ease;
+}
+/* <========================================================> */
+#bar #pip-primary, #bar #pip-secondary {
+    margin: 2px -13px 0 -3px;
+    padding: 0 10px;
+    font-size: 20px;
+    transition: color 280ms ease;
+}
+/* <========================================================> */
+#bar #pip-hidden, #bar #pip-primary, #bar #pip-secondary {
+    color: @primary;
+}
+/* <========================================================> */
+#submapip-custom.pip-hid-active #pip-hidden,
+#submapip-custom.pip-primary-active #pip-primary,
+#submapip-custom.pip-secondary-active #pip-secondary {
+    color: @secondary;
+}
+/* <========================================================> */
+#bar #pip-secret {
+    color: @error;
+}
+/* <========================================================> */
+/*  [Styles] Cavasik Visualizer:                              */
+/* <========================================================> */
+#cavasik-box {
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+    background: transparent;
+    border-color: transparent;
+}
+/* <========================================================> */
+#cavasik-box:hover {
+    box-shadow: none;
+    border-color: transparent;
+    background: transparent;
+}
+/* <========================================================> */
+#bar #cavasik-btn {
+    padding: 1px 8px;
+}
+/* <========================================================> */
+#cavasik-btn:hover {
+    background: alpha(@tertiary, 0.1);
+}
+/* <========================================================> */
+#cavasik-popup {
+    padding: 20px 60px 30px;
+    background-color: @popup_bg;
+    border: 2.5px solid @pill_border;
+    border-radius: 160px 160px 999px 999px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.40);
+}
+/* <========================================================> */
+#media-art {
+    opacity: 0.9;
+    margin-bottom: 20px;
+    border-radius: 999px;
+    border: 2px solid @primary;
+    transition: border-color 300ms ease, opacity 300ms ease;
+}
+/* <========================================================> */
+#media-title {
+    font-size: 14px;
+    font-weight: 1000;
+}
+/* <========================================================> */
+#media-artist {
+    font-size: 12.5px;
+    color: @on_surface_variant;
+}
+/* <========================================================> */
+#cavasik-controls {
+    margin-top: 16px;
+}
+/* <========================================================> */
+#cavasik-controls .media-btn {
+    padding: 0;
+    font-size: 25px;
+    min-width: 45px;
+    min-height: 45px;
+    background-color: @item_bg;
+    border: 2px solid @pill_border;
+}
+/* <========================================================> */
+#cavasik-controls #pause-btn {
+    margin: 0 8px;
+}
+/* <========================================================> */
+#media-art:hover {
+    border-color: @secondary;
+}
+/* <========================================================> */
+#cavasik-controls .media-btn:hover {
+    border-color: @primary;
+}
+/* <========================================================> */
+/*  [Styles] Window, Title & Layout:                          */
+/* <========================================================> */
+#window-custom.win-has-state #window-box {
+    padding: 1px 10px;
+}
+/* <========================================================> */
+#bar #window-state {
+    font-size: 20px;
+}
+/* <========================================================> */
+#window-custom.win-has-state #window-state {
+    margin-top: 2px;
+    margin-right: 12px;
+}
+/* <========================================================> */
+#title-box {
+    padding: 0 11px 2px;
+}
+/* <========================================================> */
+#bar #title, #bar #title .label {
+    font-size: 12px;
+    font-weight: 1000;
+}
+/* <========================================================> */
+/*  [Styles] System Tray:                                     */
+/* <========================================================> */
+#bar #tray-btn {
+    padding: 0 9px 0 7px;
+}
+/* <========================================================> */
+#tray-custom.tray-full #tray-box {
+    border-color: @tertiary;
+}
+/* <========================================================> */
+#tray-custom.tray-open #tray-box {
+    padding: 1px 7px 1px 0;
+    border-color: @secondary;
+}
+/* <========================================================> */
+#bar .tray {
+    min-width: 40px;
+}
+/* <========================================================> */
+#bar #tray-box:hover {
+    border-color: alpha(@primary, 0.85);
+}
+/* <========================================================> */
+#bar .tray .item {
+    min-width: 20px;
+    padding: 1px 2px;
+}
+/* <========================================================> */
+#bar .tray .item:hover {
+    background-color: @item_bg_hover;
+}
+/* <========================================================> */
+#bar .tray .item.urgent {
+    animation: pulse-urgent 1.2s ease-in-out infinite;
+}
+/* <========================================================> */
+/*  [Styles] Raven Control Center:                            */
+/* <========================================================> */
+#bar #raven-btn {
+    padding: 0 10px;
+}
+/* <========================================================> */
+#raven-custom.dnd-on #raven-box {
+    background-color: @raven_p;
+    border-color: @primary;
+}
+/* <========================================================> */
+#raven-custom.caffine-on #raven-box {
+    background-color: @raven_s;
+    border-color: @secondary;
+}
+/* <========================================================> */
+#raven-custom.night-on #raven-box {
+    background-color: @raven_t;
+    border-color: @tertiary;
+}
+/* <========================================================> */
+#raven-custom.dnd-on.caffine-on #raven-box {
+    background-image: linear-gradient(45deg, @raven_p 45%, @raven_s 55%);
+    border-color: @secondary;
+}
+/* <========================================================> */
+#raven-custom.dnd-on.night-on #raven-box {
+    background-image: linear-gradient(45deg, @raven_p 45%, @raven_t 55%);
+    border-color: @tertiary;
+}
+/* <========================================================> */
+#raven-custom.caffine-on.night-on #raven-box {
+    background-image: linear-gradient(45deg, @raven_s 45%, @raven_t 55%);
+    border-color: @secondary;
+}
+/* <========================================================> */
+#raven-custom.dnd-on.caffine-on.night-on #raven-box {
+    background-image: linear-gradient(45deg, @raven_p 32%, @raven_s 40%, @raven_s 60%, @raven_t 68%);
+    border-color: @tertiary;
+}
+/* <========================================================> */
+/*  [Styles] Raven Popup:                                     */
+/* <========================================================> */
+#raven-popup {
+    padding: 12px 8px;
+    border-radius: 999px;
+    background-color: @popup_bg;
+    border: 2px solid @pill_border;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.40);
+}
+/* <========================================================> */
+#raven-popup button {
+    min-width: 36px;
+    min-height: 36px;
+    margin: 0 5px;
+    padding: 0;
+    font-size: 20px;
+    background-color: @item_bg;
+    border: 2.5px solid @pill_border;
+}
+/* <========================================================> */
+#raven-popup button label {
+    margin: 0;
+    padding: 0;
+    transition: color 280ms ease, margin 250ms ease;
+}
+/* <========================================================> */
+#popup-raven-custom #raven-dnd:hover {
+    border-color: @primary;
+}
+/* <========================================================> */
+#popup-raven-custom.dnd-on #raven-dnd {
+    background-color: @raven_p;
+    border-color: @primary;
+    color: @on_primary;
+}
+/* <========================================================> */
+#popup-raven-custom #raven-dnd label {
+    color: @primary;
+    margin: 0 0 1px -5px;
+}
+/* <========================================================> */
+#popup-raven-custom.dnd-on #raven-dnd label {
+    margin-left: -7px;
+}
+/* <========================================================> */
+#popup-raven-custom #raven-caffine:hover {
+    border-color: @secondary;
+}
+/* <========================================================> */
+#popup-raven-custom.caffine-on #raven-caffine {
+    background-color: @raven_s;
+    border-color: @secondary;
+    color: @on_secondary;
+}
+/* <========================================================> */
+#popup-raven-custom #raven-caffine label {
+    color: @secondary;
+    margin: 0 0 -1px -7px;
+}
+/* <========================================================> */
+#popup-raven-custom.caffine-on #raven-caffine label {
+    margin-left: -6px;
+}
+/* <========================================================> */
+#popup-raven-custom #raven-night:hover {
+    border-color: @tertiary;
+}
+/* <========================================================> */
+#popup-raven-custom.night-on #raven-night {
+    background-color: @raven_t;
+    border-color: @tertiary;
+    color: @on_tertiary;
+}
+/* <========================================================> */
+#popup-raven-custom #raven-night label {
+    color: @tertiary;
+    margin: 0 0 -1px -7px;
+}
+/* <========================================================> */
+#popup-raven-custom.night-on #raven-night label {
+    margin: 0 0 0 -6px;
+}
+/* <========================================================> */
+#popup-raven-custom.dnd-on #raven-dnd:hover,
+#popup-raven-custom.caffine-on #raven-caffine:hover,
+#popup-raven-custom.night-on #raven-night:hover {
+    border-color: @on_surface;
+    box-shadow: 0 0 10px alpha(@primary, 0.55);
+}
+/* <========================================================> */
+/*  [Styles] Comms (Network & Bluetooth):                     */
+/* <========================================================> */
+#comms-box {
+    padding: 0;
+}
+/* <========================================================> */
+#comms-custom.net-off #comms-box {
+    border-color: @error;
+}
+/* <========================================================> */
+#bar #network-btn {
+    font-size: 15px;
+    margin-left: 8px;
+    padding: 1px 14px 1px 10px;
+}
+/* <========================================================> */
+#comms-custom.net-off #network-btn,
+#comms-custom.net-off #network-btn label {
+    color: @error;
+}
+/* <========================================================> */
+#bar #bluetooth {
+    font-size: 14px;
+    margin-right: 8px;
+    padding: 1px 10px 1px 8px;
+}
+/* <========================================================> */
+#bar #bluetooth label {
+    font-size: 15px;
+}
+/* <========================================================> */
+/*  [Styles] Bluetooth Popup:                                 */
+/* <========================================================> */
+.popup-bluetooth {
+    padding: 10px 12px 12px;
+    border-radius: 22px;
+    background-color: @popup_bg;
+    border: 2px solid @pill_border;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.40);
+}
+/* <========================================================> */
+.popup-bluetooth .header {
+    padding: 0 30px 6px;
+    margin-bottom: 12px;
+    border-bottom: 1.5px solid alpha(@primary, 0.45);
+}
+/* <========================================================> */
+.popup-bluetooth .header .switch {
+    padding: 1px 0;
+    margin-right: 12px;
+    border-width: 1.5px;
+    border-radius: 999px;
+    transition: background-color 250ms ease, border-color 250ms ease;
+}
+/* <========================================================> */
+.popup-bluetooth .header .switch:hover {
+    border-color: @primary;
+    background: alpha(@primary, 0.6);
+}
+/* <========================================================> */
+.popup-bluetooth .device {
+    margin: 3px 0;
+    padding: 8px 12px;
+    border-radius: 38px;
+    background-color: @item_bg;
+    border: 2px solid @pill_border;
+}
+/* <========================================================> */
+.popup-bluetooth .device .icon-box {
+    margin-right: 10px;
+}
+/* <========================================================> */
+.popup-bluetooth .device .status .header-label {
+    font-weight: 1000;
+}
+/* <========================================================> */
+.popup-bluetooth .device .status .footer-label {
+    font-weight: 600;
+}
+/* <========================================================> */
+.popup-bluetooth .device switch {
+    padding: 1px 0;
+    border-radius: 999px;
+    border: 1.5px solid @pill_border;
+    transition: background-color 250ms ease, border-color 250ms ease;
+}
+/* <========================================================> */
+.popup-bluetooth .device .switch:hover {
+    border-color: @primary;
+    background: alpha(@primary, 0.6);
+}
+/* <========================================================> */
+.popup-bluetooth switch:checked {
+    background-color: @primary;
+    border-color: @pill_border;
+}
+/* <========================================================> */
+.popup-bluetooth switch slider {
+    margin: 2px;
+    min-width: 12px;
+    min-height: 12px;
+    border-radius: 999px;
+    background-color: @primary;
+    transition: background-color 250ms ease;
+}
+/* <========================================================> */
+.popup-bluetooth switch:checked slider {
+    background-color: @on_primary;
+}
+/* <========================================================> */
+/*  [Styles] Battery:                                         */
+/* <========================================================> */
+#battery-box {
+    padding: 0 12px 0 8px;
+}
+/* <========================================================> */
+#bar .battery .icon {
+    margin: -1px 0 0 2px;
+}
+/* <========================================================> */
+#bar #battery, #bar .battery label {
+    font-size: 13px;
+    font-weight: 1000;
+    transition: color 280ms ease;
+}
+/* <========================================================> */
+#bar .battery.profile-warning label {
+    color: @tertiary;
+}
+/* <========================================================> */
+#bar .battery.profile-critical label {
+    color: @error;
+}
+/* <========================================================> */
+.popup-battery {
+    padding: 8px 12px;
+    border-radius: 18px;
+    background-color: @popup_bg;
+    border: 2px solid @pill_border;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.40);
+}
+/* <========================================================> */
+/*  [Styles] Volume & Popup:                                  */
+/* <========================================================> */
+#bar #vol-spk, #bar #vol-mic {
+    padding: 0 10px;
+}
+/* <========================================================> */
+#bar #vol-spk, #bar #vol-mic,
+#bar #vol-spk label, #bar #vol-mic label {
+    font-size: 13px;
+    font-weight: 1000;
+}
+/* <========================================================> */
+.popup-volume {
+    padding: 12px 3px 12px 12px;
+    border-radius: 22px;
+    background-color: @popup_bg;
+    border: 2px solid @pill_border;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.40);
+}
+/* <========================================================> */
+#bar .popup-volume .device-selector {
+    padding: 6px 8px;
+    border-radius: 22px;
+    background-image: none;
+    background-color: @item_bg;
+    border: 2px solid @pill_border;
+    color: @primary;
+    transition: background-color 250ms ease, border-color 250ms ease, box-shadow 250ms ease;
+}
+/* <========================================================> */
+#bar .popup-volume .device-selector:hover {
+    background-color: @item_bg_hover;
+    border-color: @primary;
+    box-shadow: 0 0 6px alpha(@primary, 0.35);
+}
+/* <========================================================> */
+.popup-volume popover scrolledwindow,
+.popup-volume popover viewport,
+.popup-volume popover listview {
+    background: transparent;
+    border: none;
+}
+/* <========================================================> */
+.popup-volume popover row,
+.popup-volume popover row label {
+    padding-right: 22px;
+    border-radius: 22px;
+    background-color: alpha(@primary, 0.6);
+    transition: background-color 200ms ease, color 200ms ease;
+}
+/* <========================================================> */
+.popup-volume popover row:selected,
+.popup-volume popover row:selected label {
+    background-color: alpha(@tertiary, 0.6);
+}
+/* <========================================================> */
+.popup-volume popover row:hover,
+.popup-volume popover row:hover label {
+    background-color: alpha(@secondary, 0.6);
+}
+/* <========================================================> */
+.popup-volume scale trough {
+    min-height: 8px;
+    border-radius: 999px;
+    background-color: @surface_container_highest;
+}
+/* <========================================================> */
+.popup-volume scale highlight {
+    min-height: 8px;
+    border-radius: 999px;
+    background-image: linear-gradient(45deg, @tertiary, @secondary, @primary);
+}
+/* <========================================================> */
+.popup-volume scale slider {
+    padding: 0;
+    margin: -3px;
+    min-width: 10px;
+    min-height: 10px;
+    border-radius: 999px;
+    background-image: none;
+    background-color: @primary;
+    border: 2px solid @primary;
+    transition: background-color 200ms ease, box-shadow 200ms ease;
+}
+/* <========================================================> */
+.popup-volume scale slider:hover {
+    box-shadow: 0 0 8px alpha(@primary, 0.80);
+}
+/* <========================================================> */
+#bar .popup-volume .btn-mute {
+    padding: 6px 10px;
+    background-image: none;
+    background-color: @item_bg;
+    border: 2px solid @pill_border;
+}
+/* <========================================================> */
+#bar .popup-volume .btn-mute:hover {
+    background-color: @item_bg_hover;
+    border-color: @primary;
+    box-shadow: 0 0 8px alpha(@primary, 0.45);
+}
+/* <========================================================> */
+/*  [Styles] Clock & Calendar Popup:                          */
+/* <========================================================> */
+#bar #clock {
+    padding: 0 14px;
+}
+/* <========================================================> */
+#bar #clock, #bar #clock label {
+    font-size: 10.5px;
+    font-weight: 1000;
+    line-height: 0.95;
+}
+/* <========================================================> */
+.popup-clock .calendar-clock {
+    margin: 0;
+    opacity: 0;
+    padding: 0;
+    border: none;
+    font-size: 0px;
+    min-height: 0px;
+}
+/* <========================================================> */
+.popup-clock calendar.view {
+    padding: 8px;
+    margin-top: -12px;
+    border-radius: 22px;
+    background-image: none;
+    background-color: @popup_bg;
+    border: 2px solid @pill_border;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.40);
+}
+/* <========================================================> */
+.popup-clock calendar.view > header {
+    padding-bottom: 8px;
+    margin-bottom: 4px;
+    border-bottom: 1.5px solid alpha(@primary, 0.45);
+}
+/* <========================================================> */
+#bar .popup-clock calendar.view > header > stack.month,
+#bar .popup-clock calendar.view > header > label.year {
+    color: @tertiary;
+}
+/* <========================================================> */
+#bar .popup-clock calendar.view > header > button {
+    padding: 3px;
+    margin: 0 2px;
+    min-width: 20px;
+    min-height: 20px;
+    border-radius: 999px;
+    background-image: none;
+    background-color: transparent;
+}
+/* <========================================================> */
+#bar .popup-clock calendar.view > header > button:hover {
+    background-color: @item_bg_hover;
+    box-shadow: 0 0 6px alpha(@tertiary, 0.45);
+}
+/* <========================================================> */
+#bar .popup-clock calendar.view > grid > label.day-name,
+#bar .popup-clock calendar.view > grid > label.week-number {
+    color: @tertiary;
+    padding: 3px 2px;
+    transition: color 250ms ease;
+}
+/* <========================================================> */
+#bar .popup-clock calendar.view > grid > label.day-name:hover,
+#bar .popup-clock calendar.view > grid > label.week-number:hover {
+    color: @secondary;
+}
+/* <========================================================> */
+#bar .popup-clock calendar.view > grid > label.day-number {
+    padding: 8px;
+    margin: 2px;
+    border-radius: 999px;
+    background-image: none;
+    background-color: transparent;
+    border: 2px solid transparent;
+    transition: background-color 350ms ease, color 250ms ease, border-color 350ms ease, box-shadow 350ms ease;
+}
+/* <========================================================> */
+#bar .popup-clock calendar.view > grid > label.day-number:selected {
+    color: @secondary;
+    background-color: alpha(@secondary, 0.6);
+    border-color: alpha(@secondary, 0.6);
+    box-shadow: 0 0 6px alpha(@secondary, 0.85);
+}
+/* <========================================================> */
+#bar .popup-clock calendar.view > grid > label.day-number:hover {
+    color: @secondary;
+}
+/* <========================================================> */
+#bar .popup-clock calendar.view > grid > label.day-number.other-month:hover {
+    color: alpha(@secondary, 0.5);
+}
+/* <========================================================> */
+#bar .popup-clock calendar.view > grid > label.day-number.today,
+#bar .popup-clock calendar.view > grid > label.day-number.today:selected {
+    color: @tertiary;
+    background-color: alpha(@tertiary, 0.6);
+    border-color: alpha(@tertiary, 0.6);
+    box-shadow: 0 0 6px alpha(@tertiary, 0.85);
+}
+/* <========================================================> */
+#bar .popup-clock calendar.view > grid > label.day-number.other-month {
+    color: alpha(@primary, 0.5);
+}
+/* <========================================================> */
+/*  [Overlay] OSD Bar:                                        */
+/* <========================================================> */
+#osd-box {
+    padding: 12px 6px;
+    border-radius: 999px;
+    background-color: @popup_bg;
+    border: 3px solid @primary;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+/* <========================================================> */
+#osd-bar .osd-lbl {
+    padding: 0 10px;
+    font-size: 17px;
+    font-weight: 1000;
+}
+/* <========================================================> */
+/*  [Overlay] Powermenu Bar:                                  */
+/* <========================================================> */
+#pm-outerbox {
+    padding: 20px;
+    border-radius: 32px;
+    background-color: @popup_bg;
+    border: 2px solid @pill_border;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+}
+/* <========================================================> */
+#pm-innerbox-1 {
+    margin-right: 28px;
+}
+/* <========================================================> */
+#pm-innerbox-2 {
+    padding-top: 8px;
+    margin-right: 12px;
+}
+/* <========================================================> */
+#pm-innerbox-2 #logo-big {
+    opacity: 0.9;
+    margin-bottom: 20px;
+}
+/* <========================================================> */
+#pm-innerbox-2 #logo-big-text {
+    font-size: 42px;
+    color: @tertiary;
+    font-family: 'Monoton';
+}
+/* <========================================================> */
+#pm-bar .pm-btn {
+    padding: 5px;
+    margin: 5px 0;
+    font-size: 21px;
+    min-width: 38px;
+    min-height: 38px;
+    background-color: @item_bg;
+    border: 2px solid @pill_border;
+}
+/* <========================================================> */
+#pm-bar #pm-lock {
+    padding-left: 0;
+    color: @secondary;
+}
+/* <========================================================> */
+#pm-bar #pm-hibernate {
+    padding-left: 0;
+}
+/* <========================================================> */
+#pm-bar #pm-restart {
+    color: @tertiary;
+    padding: 4px 5px 6px 2px;
+}
+/* <========================================================> */
+#pm-bar #pm-restart, #pm-bar #pm-shutdown {
+    font-size: 25px;
+}
+/* <========================================================> */
+#pm-bar #pm-shutdown, #pm-bar #pm-exit {
+    color: @error;
+    padding-left: 2px;
+}
+/* <========================================================> */
+#pm-bar #pm-exit {
+    padding: 6px 5px 4px 2px;
+}
+/* <========================================================> */
+#pm-bar .pm-btn:hover {
+    border-color: @primary;
+    background-color: alpha(@primary, 0.6);
+}
+/* <========================================================> */
+#pm-bar #pm-restart:hover,
+#pm-bar #pm-shutdown:hover,
+#pm-bar #pm-exit:hover {
+    border-color: @tertiary;
+    background-color: alpha(@tertiary, 0.6);
+}
+/* <========================================================> */
+/*  [Styles] Tray Popover & Tooltip Labels:                   */
+/* <========================================================> */
+#bar .tray popover.background > contents {
+    padding: 8px;
+    border-radius: 18px;
+    background-color: @popup_bg;
+    border: 2px solid @pill_border;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.40);
+}
+/* <========================================================> */
+#bar .tray popover modelbutton,
+#bar .tray popover button {
+    margin: 2px 0;
+    padding: 5px 10px;
+    border-radius: 12px;
+    transition: background-color 200ms ease, color 200ms ease;
+}
+/* <========================================================> */
+#bar .tray popover modelbutton label,
+#bar .tray popover button label {
+    color: @primary;
+    font-size: 12px;
+    transition: color 200ms ease;
+}
+/* <========================================================> */
+#bar .tray popover modelbutton:hover,
+#bar .tray popover button:hover {
+    background-color: @item_bg_hover;
+}
+/* <========================================================> */
+#bar .tray popover modelbutton:hover label,
+#bar .tray popover button:hover label {
+    color: @secondary;
+}
+/* <========================================================> */
+#bar .tray popover modelbutton:disabled label,
+#bar .tray popover button:disabled label,
+#bar .tray popover label:disabled {
+    color: alpha(@primary, 0.45);
+}
+/* <========================================================> */
+#bar .tray popover separator {
+    margin: 4px 6px;
+    min-height: 1.5px;
+    background-color: @pill_border;
+}
+/* <========================================================> */
+#bar .tray popover check {
+    min-width: 14px;
+    min-height: 14px;
+    margin-right: 6px;
+    border-radius: 6px;
+    background-color: @item_bg;
+    border: 2px solid @pill_border;
+    transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+}
+/* <========================================================> */
+#bar .tray popover check:checked {
+    color: @on_primary;
+    border-color: @primary;
+    background-color: @primary;
+}
+/* <========================================================> */
+tooltip label, tooltip.background label {
+    color: @tertiary;
+    text-transform: capitalize;
+}
+/* <========================================================> */

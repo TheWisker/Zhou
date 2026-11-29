@@ -1,0 +1,3 @@
+{{colors.primary.default.red}},{{colors.primary.default.green}},{{colors.primary.default.blue}}
+{{colors.secondary.default.red}},{{colors.secondary.default.green}},{{colors.secondary.default.blue}}
+{{colors.tertiary.default.red}},{{colors.tertiary.default.green}},{{colors.tertiary.default.blue}}

@@ -39,7 +39,7 @@ spine_offset='0'
 # <====================================================================>
 #  [Variables] Defaults:
 # <====================================================================>
-DEFAULT_ART="${HOME}/.config/matugen/out/vinyl.png"
+DEFAULT_ART="${HOME}/.config/matugen/out/images/vinyl.png"
 def_title='No Media'
 def_artist='Idle'
 def_time='0:0'

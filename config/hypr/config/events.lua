@@ -1,0 +1,49 @@
+-- ======================================================>
+
+--  ███████╗██╗   ██╗███████╗███╗   ██╗████████╗███████╗
+--  ██╔════╝██║   ██║██╔════╝████╗  ██║╚══██╔══╝██╔════╝
+--  █████╗  ██║   ██║█████╗  ██╔██╗ ██║   ██║   ███████╗
+--  ██╔══╝  ╚██╗ ██╔╝██╔══╝  ██║╚██╗██║   ██║   ╚════██║
+--  ███████╗ ╚████╔╝ ███████╗██║ ╚████║   ██║   ███████║
+--  ╚══════╝  ╚═══╝  ╚══════╝╚═╝  ╚═══╝   ╚═╝   ╚══════╝
+
+-- ======================================================>
+-- ================= @author TheWisker ==================>
+-- ============ https://github.com/TheWisker ============>
+-- ======================================================>
+--  [Imports] Hyprland:
+-- ======================================================>
+local on = hl.on
+-- ======================================================>
+local exec = hl.dsp.exec_cmd
+local dispatch = hl.dispatch
+-- ======================================================>
+--  [Imports] Wallpaper:
+-- ======================================================>
+local session = require('config.session')
+local wallpaper = require('config.wallpaper')
+-- ======================================================>
+--  [Event] Hyprland Start:
+-- ======================================================>
+on('hyprland.start', function()
+    dispatch(exec('hyprpm reload'))      -- Ensure plugins are loaded
+    dispatch(exec('hypridle'))           -- Idle daemon
+    dispatch(exec('dunst'))              -- Notification daemon
+    dispatch(exec('systemctl --user start autostart.target'))
+    dispatch(exec('systemctl --user start hyprpolkitagent.service'))
+    dispatch(exec('awww-daemon'))        -- Wallpaper daemon
+    wallpaper:random()                   -- Set random wallpaper
+    dispatch(exec('ironbar'))            -- Desktop bar
+    dispatch(exec('hyprsunset'))         -- Nightlight filter
+    dispatch(exec('copyq'))              -- Clipboard history
+    dispatch(exec(session.code_restore)) -- Restore session with prompt
+end)
+-- ======================================================>
+--  [Event] Hyprland Stop:
+-- ======================================================>
+on('hyprland.shutdown', function()
+    dispatch(exec('systemctl --user stop autostart.target'))
+    dispatch(exec('awww kill'))                      -- Wallpaper daemon
+    dispatch(exec('hyprflow save ' .. session.name)) -- Save session
+end)
+-- ======================================================>

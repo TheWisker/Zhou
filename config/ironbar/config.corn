@@ -1,0 +1,616 @@
+// =========================================================>
+
+//   ██╗██████╗  ██████╗ ███╗   ██╗██████╗  █████╗ ██████╗
+//   ██║██╔══██╗██╔═══██╗████╗  ██║██╔══██╗██╔══██╗██╔══██╗
+//   ██║██████╔╝██║   ██║██╔██╗ ██║██████╔╝███████║██████╔╝
+//   ██║██╔══██╗██║   ██║██║╚██╗██║██╔══██╗██╔══██║██╔══██╗
+//   ██║██║  ██║╚██████╔╝██║ ╚████║██████╔╝██║  ██║██║  ██║
+//   ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝
+
+// =========================================================>
+// =================== @author TheWisker ===================>
+// ============== https://github.com/TheWisker =============>
+// =========================================================>
+//  [Config] Architecture Definition:
+// =========================================================>
+let {
+  $home = $env_HOME
+  $scripts_dir = "$home/.config/ironbar/scripts"
+  $arrows_dir = "$home/.config/matugen/out/images/arrows"
+  $layouts_dir = "$home/.config/matugen/out/images/layouts"
+  $raven_icon = "$home/.config/matugen/out/images/raven.svg"
+  $stellarch_logo = "$home/.config/matugen/out/images/stellarch.svg"
+  $vinyl_img = "$home/.config/matugen/out/images/vinyl.svg"
+  // =========================================================>
+  //  [Definitions] Left Pill:
+  // =========================================================>
+  $left_pill = [
+    // Distro Logo Widget
+    {
+      type = "custom"
+      name = "distro-custom"
+
+      bar = [
+        {
+          type = "box"
+          name = "distro-box"
+          tooltip = "Stellarch"
+          orientation = "horizontal"
+          on_click_left = "kitty --detach=yes --hold=yes fastfetch"
+          widgets = [
+            { type = "custom" name = "distro" bar = [ { type = "image" src = $stellarch_logo size = 24 } ] }
+          ]
+        }
+      ]
+    }
+    // Workspaces Widget
+    {
+      type = "custom"
+      name = "workspaces-custom"
+      bar = [
+        {
+          type = "box"
+          name = "workspaces-box"
+          orientation = "horizontal"
+          widgets = [
+            {
+              type = "workspaces" name = "workspaces"
+              favorites = {
+                DPe = [ "1" "2" "3" "4" "5" "6" "7" "8" "9" "10" ]
+                HDMI-A-1 = [ "1" "2" "3" "4" "5" "6" "7" "8" "9" "10" ]
+                DP-1 = [ "11" "12" "13" "14" "15" "16" "17" "18" "19" "20" ]
+              }
+              format = "" all_monitors = false sort = "index"
+              hidden = [ "special:desktop" "special:hidden" "special:secret" ]
+              on_scroll_up = "hyprctl dispatch \"require('plugins.hyprsplit').dsp.focus({ workspace = 'r+1' })\""
+              on_scroll_down = "hyprctl dispatch \"require('plugins.hyprsplit').dsp.focus({ workspace = 'r-1' })\""
+            }
+          ]
+        }
+      ]
+    }
+    // System Info Widget
+    {
+      type = "custom"
+      name = "sysinfo-custom"
+      bar = [
+        {
+          type = "box"
+          name = "sysinfo-box"
+          orientation = "horizontal"
+          widgets = [
+            {
+              type = "sys_info" name = "sysinfo" justify = "center"
+              format = [ "  {cpu_percent@mean:2}" "  {memory_percent:2.0}" "  {disk_percent@/:2}" ]
+              interval = { cpu = 2 memory = 5 disks = 1800000 }
+            }
+          ]
+        }
+      ]
+    }
+    // Submap & Workspace Indicators Widget
+    {
+      type = "custom"
+      name = "submapip-custom"
+      show_if = "#show_submapip"
+      bar = [
+        {
+          type = "box"
+          name = "submapip-box"
+          orientation = "horizontal"
+          widgets = [
+            // Show the current keybinding submap
+            { type = "bindmode" name = "submap" justify = "center" }
+            // Show pip special workspaces indicators (✹ ❂ ⚙ )
+            { type = "label" name = "pip-desktop" show_if = "#pip_desktop" label = "#pip_desktop" justify = "center" }
+            { type = "label" name = "pip-hidden" show_if = "#pip_hidden" label = "#pip_hidden" justify = "center" }
+            { type = "label" name = "pip-secret" show_if = "#pip_secret" label = "#pip_secret" justify = "center" }
+            { type = "label" name = "pip-primary" show_if = "#pip_primary" label = "#pip_primary" justify = "center" }
+            { type = "label" name = "pip-secondary" show_if = "#pip_secondary" label = "#pip_secondary" justify = "center" }
+          ]
+        }
+      ]
+    }
+  ]
+  // =========================================================>
+  //  [Definitions] Center Pill:
+  // =========================================================>
+  $center_pill = [
+    // Current Window Widget
+    {
+      type = "custom"
+      name = "window-custom"
+      show_if = "#show_window"
+      bar = [
+        {
+          type = "box"
+          name = "window-box"
+          orientation = "horizontal"
+          widgets = [
+            // Show state of current window (󱂬 󰐃 ᗧ)
+            { type = "label" name = "window-state" label = "#win_states" }
+            // Show current window icon
+            { type = "focused" name = "window-icon" show_icon = true show_title = false icon_size = 20 }
+          ]
+        }
+      ]
+    }
+    // Current Window Title Widget
+    {
+      type = "custom"
+      name = "title-custom"
+      show_if = "#show_window"
+      bar = [
+        {
+          type = "box"
+          name = "title-box"
+          orientation = "horizontal"
+          widgets = [
+            { type = "focused" name = "title" show_icon = false show_title = true truncate = { mode = "middle" max_length = 60 } }
+          ]
+        }
+      ]
+    }
+    // Layout Widget
+    {
+      type = "custom"
+      name = "layout-custom"
+      bar = [
+        {
+          type = "box"
+          name = "layout-box"
+          orientation = "horizontal"
+          widgets = [
+            { type = "custom" name = "layout" tooltip = "#layout" bar = [ { type = "image" src = "$layouts_dir/#layout.svg" size = 24 } ] }
+          ]
+        }
+      ]
+    }
+  ]
+  // =========================================================>
+  //  [Definitions] Right Pill <Shared>:
+  // =========================================================>
+  $right_pill_shared = [
+    // Raven Quick Actions Widget
+    {
+      type = "custom"
+      name = "raven-custom"
+      bar = [
+          {
+            type = "box"
+            name = "raven-box"
+            orientation = "horizontal"
+            widgets = [
+              {
+                type = "button"
+                name = "raven-btn"
+                widgets = [ { type = "image" src = $raven_icon size = 22 } ]
+                on_click = "popup:toggle"
+              }
+            ]
+          }
+      ]
+      popup = [
+          {
+              type = "box"
+              name = "raven-popup"
+              orientation = "horizontal"
+              widgets = [
+                  { type = "button" label = "#raven_dnd" name = "raven-dnd" justify = "center" on_click = "!$scripts_dir/raven.sh dunst toggle" }
+                  { type = "button" label = "#raven_caffine" name = "raven-caffine" justify = "center" on_click = "!$scripts_dir/raven.sh caffine toggle" }
+                  { type = "button" label = "#raven_night{{60000:$scripts_dir/raven.sh}}" name = "raven-night" justify = "center" on_click = "!$scripts_dir/raven.sh hyprsunset toggle" }
+              ]
+          }
+      ]
+    }
+    // Music Player Widget
+    {
+      type = "custom" name = "cavasik-custom"
+      show_if = "#media_active"
+      tooltip = "{{2000:playerctl metadata title}}"
+      bar = [
+        {
+          type = "box"
+          name = "cavasik-box"
+          orientation = "horizontal"
+          widgets = [
+            {
+              type = "button"
+              name = "cavasik-btn"
+              on_click = "popup:toggle"
+              on_click_middle = "playerctl play-pause"
+              widgets = [
+                { type = "cairo" name = "cavasik" path = "$scripts_dir/cavasik.lua" width = 260 height = 22 frequency = 35 }
+              ]
+            }
+          ]
+        }
+      ]
+      popup = [
+        {
+          type = "box"
+          name = "cavasik-popup"
+          orientation = "vertical"
+          widgets = [
+            {
+              type = "box"
+              halign = "center"
+              widgets = [ { type = "image" name = "media-art" src = "#media_art" size = 200 } ]
+            }
+            {
+              type = "box"
+              orientation = "vertical"
+              widgets = [
+                { type = "label" name = "media-title" label = "#media_title" truncate = { mode = "end" max_length = 50 } justify = "center" }
+                { type = "label" name = "media-artist" label = "#media_artist" truncate = { mode = "end" max_length = 30 } justify = "center" }
+                {
+                  type = "box"
+                  halign = "center"
+                  name = "cavasik-controls"
+                  orientation = "horizontal"
+                  widgets = [
+                    { type = "button" name = "prev-btn" class = "media-btn" label = "󰒮" on_click = "!playerctl previous" }
+                    { type = "button" name = "pause-btn" class = "media-btn" label = "#media_icon" on_click = "!playerctl play-pause" }
+                    { type = "button" name = "next-btn" class = "media-btn" label = "󰒭" on_click = "!playerctl next" }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+    // Network & Bluetooth Widget
+    {
+      type = "custom"
+      name = "comms-custom"
+      bar = [
+        {
+          type = "box"
+          name = "comms-box"
+          orientation = "horizontal"
+          widgets = [
+            {
+              type = "custom"
+              name = "network-custom"
+              bar = [
+                {
+                  type = "button"
+                  name = "network-btn"
+                  justify = "center"
+                  label = "{{watch:$scripts_dir/network.sh status}}"
+                  on_click = "!$scripts_dir/network.sh iwgtk"
+                }
+              ]
+            }
+            {
+              type = "bluetooth"
+              name = "bluetooth"
+              justify = "center"
+              format.connected_battery = " {device_alias} · {device_battery_percent}%"
+              format = { not_found = "x" disabled = "-" enabled = "+" }
+              format.connected = " {device_alias}"
+              popup.header = "Enable Bluetooth"
+              popup.max_height.devices = 5
+              icon_size = 18
+            }
+          ]
+        }
+      ]
+    }
+    // Battery Widget
+    {
+      type = "custom"
+      name = "battery-custom"
+      // Show only if we have a battery, check once a day
+      show_if = "86400000:[ -f /sys/class/power_supply/BAT0 ]"
+      bar = [
+        {
+          type = "box"
+          name = "battery-box"
+          orientation = "horizontal"
+          widgets = [
+            { type = "cairo" name = "battery-drain" path = "$scripts_dir/battery.lua" width = 16 height = 20 frequency = 50 }
+            {
+              type = "battery" name = "battery"
+              format = "{percentage}%" icon_size = 18
+              profiles = {
+                warning.when = { percent = 30 charging = false }
+                critical.when = { percent = 20 charging = false }
+              }
+            }
+          ]
+        }
+      ]
+    }
+    // Speaker & Microphone Volume Widget
+    {
+      type = "custom"
+      name = "vol-custom"
+      bar = [
+        {
+          type = "box"
+          name = "vol-box"
+          orientation = "horizontal"
+          widgets = [
+            {
+              type = "volume" name = "vol-spk"
+              // Script switches between speakers and mic volume
+              show_if = "#show_vol_spk" transition_type = "slide_start"
+              // Get name of device on hover
+              tooltip = "{{5000:wpctl inspect @DEFAULT_AUDIO_SINK@ | awk -F'\"' '/node.description/ {print $2}'}}"
+              format = "{icon} {percentage}%" mute_format = "{icon}"
+              show_sinks = true show_sources = false show_monitors = false
+              on_click_right = "$scripts_dir/volume.sh" // Switch with mic volume
+              on_click_middle = "pactl set-sink-mute \"$(pactl get-default-sink)\" toggle"
+              on_scroll_up = "pactl set-sink-volume \"$(pactl get-default-sink)\" +2%"
+              on_scroll_down = "pactl set-sink-volume \"$(pactl get-default-sink)\" -2%"
+              icons = { volume = "󰕾" muted = "󰝟" }
+              max_volume = 125
+            }
+            {
+              type = "volume" name = "vol-mic"
+              // Script switches between speakers and mic volume
+              show_if = "#show_vol_mic" transition_type = "slide_start"
+              // Get name of device on hover
+              tooltip = "{{5000:wpctl inspect @DEFAULT_AUDIO_SOURCE@ | awk -F'\"' '/node.description/ {print $2}'}}"
+              format = "{icon} {percentage}%" mute_format = "{icon}"
+              show_sinks = false show_sources = true show_monitors = true
+              on_click_right = "$scripts_dir/volume.sh" // Switch with speaker volume
+              on_click_middle = "pactl set-source-mute \"$(pactl get-default-source)\" toggle"
+              on_scroll_up = "pactl set-source-volume \"$(pactl get-default-source)\" +2%"
+              on_scroll_down = "pactl set-source-volume \"$(pactl get-default-source)\" -2%"
+              icons = { mic_volume = "" mic_muted = "" }
+              max_volume = 125
+            }
+          ]
+        }
+      ]
+    }
+    // Clock Widget
+    {
+      type = "custom"
+      name = "clock-custom"
+      bar = [
+        {
+          type = "box"
+          name = "clock-box"
+          orientation = "horizontal"
+          widgets = [
+            {
+              type = "clock" name = "clock"
+              format = "%B %d\n%H:%M:%S" format_popup = ""
+              locale = "en_US" tooltip = "Uptime: {{60000:uptime -p | cut -d ' ' -f2-}}"
+              show_week_numbers = true justify = "center"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+  // =========================================================>
+  //  [Definitions] Right Pill <Full>:
+  // =========================================================>
+  $right_pill_primary = [
+    // Hidden Tray Widget
+    {
+      type = "custom"
+      name = "tray-custom"
+      bar = [
+        {
+          type = "box"
+          name = "tray-box"
+          orientation = "horizontal"
+          widgets = [
+            {
+              type = "button"
+              name = "tray-btn"
+              tooltip = "{{5000:$scripts_dir/tray.sh status}}"
+              on_click = "!$scripts_dir/tray.sh toggle 5"
+              on_click_middle = "$scripts_dir/tray.sh toggle 0"
+              widgets = [ { type = "image" src = "$arrows_dir/#tray_icon" size = 20 } ]
+            }
+            { type = "tray" name = "tray" show_if = "#show_tray" transition_type = "slide_start" prefer_theme_icons = true icon_size = 20 }
+          ]
+        }
+      ]
+    }
+    ..$right_pill_shared
+  ]
+  // =========================================================>
+  //  [Definitions] OSD Overlay:
+  // =========================================================>
+  $osd_bar = {
+    name = "osd-bar"
+    layer = "overlay"
+    position = "bottom"
+    start_hidden = true exclusive_zone = false
+    margin = { top = 0 bottom = 80 left = 800 right = 800 }
+    center = [
+      {
+        type = "custom"
+        name = "osd-custom"
+        bar = [
+          {
+            type = "box"
+            name = "osd-box"
+            orientation = "horizontal"
+            widgets = [
+              { type = "label" name = "osd-volume" class = "osd-lbl" label = "#osd_volume_icon #osd_volume_value%" show_if = "#show_osd_volume" }
+              { type = "label" name = "osd-capslock" class = "osd-lbl" label = "🅰 #osd_caps_value" show_if = "#show_osd_caps" }
+              { type = "label" name = "osd-numlock" class = "osd-lbl" label = " #osd_num_value" show_if = "#show_osd_num" }
+              { type = "label" name = "osd-message" class = "osd-lbl" label = "  #osd_message" show_if = "#show_osd_message" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+  // =========================================================>
+  //  [Definitions] Powermenu Overlay:
+  // =========================================================>
+  $powermenu = {
+    name = "pm-bar"
+    layer = "overlay"
+    position = "left"
+    start_hidden = true exclusive_zone = false
+    margin = { top = 520 bottom = 50 left = 50 right = 0 }
+    end = [
+      {
+        type = "custom"
+        name = "pm-custom"
+        bar = [
+          {
+            type = "box"
+            name = "pm-outerbox"
+            orientation = "horizontal"
+            widgets = [
+              {
+                type = "box"
+                name = "pm-innerbox-1"
+                orientation = "vertical"
+                widgets = [
+                  { type = "button" name = "pm-lock" class = "pm-btn" label = "" on_click = "!ironbar bar pm-bar hide %% hyprlock -q" }
+                  { type = "button" name = "pm-suspend" class = "pm-btn" label = "󰤄" on_click = "!ironbar bar pm-bar hide && systemctl suspend" }
+                  { type = "button" name = "pm-hibernate" class = "pm-btn" label = "" on_click = "!ironbar bar pm-bar hide && systemctl hibernate" }
+                  { type = "button" name = "pm-restart" class = "pm-btn" label = "󰜉" on_click = "!ironbar bar pm-bar hide && systemctl reboot" }
+                  { type = "button" name = "pm-shutdown" class = "pm-btn" label = "󰐥" on_click = "!ironbar bar pm-bar hide && systemctl poweroff" }
+                  { type = "button" name = "pm-exit" class = "pm-btn" label = "" on_click = "!ironbar bar pm-bar hide && hyprctl dispatch 'hl.dsp.exit()'" }
+                ]
+              }
+              {
+                type = "box"
+                name = "pm-innerbox-2"
+                orientation = "vertical"
+                widgets = [
+                  { type = "image" name = "logo-big" src = $stellarch_logo size = 280 }
+                  { type = "label" name = "logo-big-text" label = "stellarch" }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+} in {
+  // =========================================================>
+  //  [Config] Global Ironvars (Initial State):
+  // =========================================================>
+  ironvar_defaults = {
+    // =======================================================>
+    show_submapip = 0
+    show_window = 0
+    // =======================================================>
+    pip_desktop = ""
+    pip_hidden = ""
+    pip_secret = ""
+    pip_hid_cls = "none"
+    // =======================================================>
+    media_percent = 50
+    media_active = 0
+    media_art = $vinyl_img
+    media_title = "Unknown Song"
+    media_artist = "Unknown Artist"
+    media_icon = ""
+    // =======================================================>
+    win_states = ""
+    // =======================================================>
+    layout = "dwindle"
+    // =======================================================>
+    raven_dnd_cls = "0"
+    raven_caffine_cls = "0"
+    raven_night_cls = "0"
+    raven_dnd = "󰂚"
+    raven_caffine = "󰒲"
+    raven_night = "󰃠"
+    // =======================================================>
+    network_cls = "0"
+    bluetooth_cls = "0"
+    // =======================================================>
+    show_vol_spk = 1
+    show_vol_mic = 0
+    // =======================================================>
+    show_tray = 0
+    tray_icon = "left.svg"
+    // =======================================================>
+    osd_volume_icon = "󰕾"
+    osd_volume_value = ""
+    osd_caps_value = ""
+    osd_num_value = ""
+    osd_message = ""
+    // =======================================================>
+    show_osd_volume = 0
+    show_osd_caps = 0
+    show_osd_num = 0
+    show_osd_message = 0
+  }
+  // =========================================================>
+  //  [Config] Hardware Displays Mapping:
+  // =========================================================>
+  //  PC Primary
+  // =========================================================>
+  monitors.HDMI-A-1 = [
+    {
+      name            = "pc-bar-main"
+      position        = "top"                // Position on screen (top bottom left right)
+      layer           = "top"                // Layer to place the bar on (background bottom top overlay)
+      height          = 38                   // Height in pixels
+      popup_gap       = 10                   // Gap between bar and popup
+      exclusive_zone  = true                 // Whether the bar should reserve an exclusive zone around it
+      anchor_to_edges = true                 // Whether to anchor the bar to the edges of the screen (false centres the bar)
+      margin          = { top = 10 bottom = 0 left = 10 right = 10 } // Margin around the bar
+      start           = $left_pill
+      center          = $center_pill
+      end             = $right_pill_primary
+    }
+    $osd_bar
+    $powermenu
+  ]
+  // =========================================================>
+  //  PC Secondary
+  // =========================================================>
+  monitors.DP-1 = [
+    {
+      name            = "pc-bar-sub"
+      position        = "top"                // Position on screen (top bottom left right)
+      layer           = "top"                // Layer to place the bar on (background bottom top overlay)
+      height          = 38                   // Height in pixels
+      popup_gap       = 10                   // Gap between bar and popup
+      exclusive_zone  = true                 // Whether the bar should reserve an exclusive zone around it
+      anchor_to_edges = true                 // Whether to anchor the bar to the edges of the screen (false centres the bar)
+      margin          = { top = 10 bottom = 0 left = 10 right = 10 } // Margin around the bar
+      start           = $left_pill
+      center          = $center_pill
+      end             = $right_pill_shared
+    }
+    $osd_bar
+  ]
+  // =========================================================>
+  //  Laptop
+  // =========================================================>
+  monitors.DPe = [
+    {
+      name            = "laptop-bar"
+      position        = "top"                // Position on screen (top bottom left right)
+      layer           = "top"                // Layer to place the bar on (background bottom top overlay)
+      height          = 26                   // Height in pixels
+      popup_gap       = 10                   // Gap between bar and popup
+      exclusive_zone  = true                 // Whether the bar should reserve an exclusive zone around it
+      anchor_to_edges = true                 // Whether to anchor the bar to the edges of the screen (false centres the bar)
+      margin          = { top = 10 bottom = 0 left = 10 right = 10 } // Margin around the bar
+      start           = $left_pill
+      center          = $center_pill
+      end             = $right_pill_primary
+    }
+    $osd_bar
+    $powermenu
+  ]
+  // =========================================================>
+  //  [Config] General:
+  // =========================================================>
+  icon_theme = "Amy"
+  hot_reload.config = false
+  hot_reload.style = false
+}
+// ===========================================================>
