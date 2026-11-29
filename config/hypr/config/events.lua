@@ -26,7 +26,7 @@ local wallpaper = require('config.wallpaper')
 --  [Event] Hyprland Start:
 -- ======================================================>
 on('hyprland.start', function()
-    dispatch(exec('hyprpm reload'))      -- Ensure plugins are loaded
+    dispatch(exec('hyprpm reload -n'))   -- Ensure plugins are loaded
     dispatch(exec('hypridle'))           -- Idle daemon
     dispatch(exec('dunst'))              -- Notification daemon
     dispatch(exec('systemctl --user start autostart.target'))
