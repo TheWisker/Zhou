@@ -20,6 +20,6 @@ require('config.workspaces')
 require('config.events')
 require('config.monitors')
 require('config.settings')
--- require('config.rules')
+require('config.rules')
 require('config.keybinds')
 -- =========================================================>

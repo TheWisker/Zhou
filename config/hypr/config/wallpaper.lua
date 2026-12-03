@@ -20,7 +20,7 @@ local this = {}
 this.fps = 60                                -- AWWW animation fps
 this.animation_duration = 1                  -- AWWW animation duration
 -- ============================================================================>
-this.slideshow = true                        -- Whether to enable slideshow mode
+this.slideshow = false                        -- Whether to enable slideshow mode
 this.slideshow_timeout = 1800000             -- Seconds between wallpapers in slideshow mode
 -- ============================================================================>
 this.transitions = {                         -- Transitions to use for each mode

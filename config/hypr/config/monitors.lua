@@ -22,7 +22,7 @@ local utils = require('config.gears')
 --  [Variables] Monitor Profiles:
 -- =====================================================================>
 local monitor_profiles = setmetatable({
-  archy = function()
+  vortex = function()
     monitor({
       output = 'HDMI-A-1',
       mode = '1920x1080@60',
