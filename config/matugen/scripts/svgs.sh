@@ -32,7 +32,7 @@ printf '[config]\nversion_check = false\ncaching = true\n[config.wallpaper]\nset
 # <====================================>
 #  Recursively find SVGs
 # <====================================>
-find $SEARCH_PATHS -type f -name '*.svg' -exec dash -c '
+find -L $SEARCH_PATHS -type f -name '*.svg' -exec dash -c '
     temp_cfg=$1
     shift 1
     for f do
