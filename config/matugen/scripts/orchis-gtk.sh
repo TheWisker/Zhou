@@ -147,6 +147,7 @@ min_lightness() {
 #  Create local user-wide copy of Orchis to patch
 # <================================================================================================>
 mkdir -p ~/.themes
+rm -rf "${HOME}/.themes/${THEME}"
 cp -r "$THEMEPATH" ~/.themes
 # <================================================================================================>
 #  Capitalize background and foreground
