@@ -83,6 +83,7 @@ end
 --  Set a random image as wallpaper
 -- ============================================================================>
 function this:random()
+    if #self.wallpapers == 0 then return end
     self.index = random(1, #self.wallpapers)
     -- Dispatch setting the wallpaper
     self:set(self.wallpapers[self.index], 'random')
@@ -91,6 +92,7 @@ end
 --  Set next image in queue as wallpaper
 -- ============================================================================>
 function this:next()
+    if #self.wallpapers == 0 then return end
     -- Circular arithmetic for increasing index
     self.index = (self.index % #self.wallpapers) + 1
     -- Dispatch setting the wallpaper
@@ -100,6 +102,7 @@ end
 --  Set previous image in queue as wallpaper
 -- ============================================================================>
 function this:previous()
+    if #self.wallpapers == 0 then return end
     -- Circular arithmetic for decreasing index
     self.index = ((self.index - 2 + #self.wallpapers) % #self.wallpapers) + 1
     -- Dispatch setting the wallpaper
@@ -129,7 +132,7 @@ math.randomseed(os.time())
 --  Populate the wallpaper queue (synchronously)
 -- ============================================================================>
 local cmd = format(
-    [[find '%s' -maxdepth 1 -type f | command grep -iE '\.(jpg|jpeg|png|webp|gif)$' | awk -F/ '{print$NF}' | sort]],
+    [[find -L '%s' -maxdepth 1 -type f | command grep -iE '\.(jpg|jpeg|png|webp|gif)$' | awk -F/ '{print$NF}' | sort]],
     this.wallpaper_dir
 )
 -- ============================================================================>
