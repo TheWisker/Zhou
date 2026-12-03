@@ -100,5 +100,5 @@ rule({
 rule({
     name = 'satty',
     match = { class = 'com.gabm.satty' },
-    opacity = { 1.0, 1.0 }
+    opacity = '1.0 1.0'
 })
