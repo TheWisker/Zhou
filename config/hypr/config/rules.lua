@@ -130,3 +130,24 @@ rule({
     float = true,
     center = true
 })
+-- ====================================================>
+--  Games & Gamescope (Static Class Match)
+-- ====================================================>
+rule({
+    name = 'games_static',
+    match = { class = '^(steam_app_.*|gamescope|.*\\.exe)$' },
+    fullscreen = true,
+    opacity = '1.0 1.0 1.0',
+    no_blur = true,
+    idle_inhibit = 'fullscreen'
+})
+-- ====================================================>
+--  Games (Dynamic Tag from Gamespark)
+-- ====================================================>
+rule({
+    name = 'games_tagged',
+    match = { tag = 'game*' },
+    opacity = '1.0 1.0 1.0',
+    no_blur = true,
+    idle_inhibit = 'fullscreen'
+})
