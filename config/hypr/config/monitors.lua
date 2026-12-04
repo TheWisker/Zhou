@@ -25,7 +25,7 @@ local monitor_profiles = setmetatable({
   vortex = function()
     monitor({
       output = 'HDMI-A-1',
-      mode = '1920x1080@60',
+      mode = '1920x1080@72.04',
       position = '0x0', -- Left
       scale = 'auto',
       bitdepth = 8
