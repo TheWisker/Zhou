@@ -706,6 +706,8 @@ bind_dual(
   dsp(exec(actions.screenshot.area_selection)), 'Take area selection screenshot'
 )
 -- =================================================================>
+bind(mod .. ' + Print', exec('omniscreen'), { description = 'Capture screen region and run omniscreen action' })
+-- =================================================================>
 --  [Binds] Global Keyboard (Brightness Actions):
 -- =================================================================>
 --  Up & Down
