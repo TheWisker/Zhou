@@ -14,6 +14,7 @@
 
 
 local rule = hl.window_rule
+local layer_rule = hl.layer_rule
 -- ====================================================>
 --  Dialogs & Pop-ups
 -- ====================================================>
@@ -100,7 +101,7 @@ rule({
 rule({
     name = 'satty',
     match = { class = 'com.gabm.satty' },
-    opacity = '1.0 1.0'
+    opacity = '1.0 1.0 1.0'
 })
 -- ====================================================>
 --  Picture-in-Picture (Floating Pinned Video)
@@ -150,4 +151,31 @@ rule({
     opacity = '1.0 1.0 1.0',
     no_blur = true,
     idle_inhibit = 'fullscreen'
+})
+-- ====================================================>
+--  Rofi (Launcher Layer)
+-- ====================================================>
+layer_rule({
+    name = 'rofi_layer',
+    match = { namespace = '^rofi$' },
+    blur = true,
+    ignore_alpha = 0.2
+})
+-- ====================================================>
+--  Dunst (Notification Layer)
+-- ====================================================>
+layer_rule({
+    name = 'dunst_layer',
+    match = { namespace = '^notifications$' },
+    blur = true,
+    ignore_alpha = 0.2
+})
+-- ====================================================>
+--  Ironbar (Bar & Overlay Layers)
+-- ====================================================>
+layer_rule({
+    name = 'ironbar_layer',
+    match = { namespace = '^ironbar.*' },
+    blur = true,
+    ignore_alpha = 0.2
 })
