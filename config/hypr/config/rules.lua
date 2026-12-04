@@ -102,3 +102,31 @@ rule({
     match = { class = 'com.gabm.satty' },
     opacity = '1.0 1.0'
 })
+-- ====================================================>
+--  Picture-in-Picture (Floating Pinned Video)
+-- ====================================================>
+rule({
+    name = 'pip',
+    match = { title = 'Picture-in-Picture' },
+    float = true,
+    pin = true
+})
+-- ====================================================>
+--  Polkit (Authentication Agent)
+-- ====================================================>
+rule({
+    name = 'polkit',
+    match = { class = '^(polkit-gnome-authentication-agent-1|hyprpolkitagent)$' },
+    float = true,
+    center = true,
+    opacity = '1.0 1.0'
+})
+-- ====================================================>
+--  Steam (Auxiliary Windows)
+-- ====================================================>
+rule({
+    name = 'steam_aux',
+    match = { class = 'steam', title = '^(Friends List|Steam Settings)$' },
+    float = true,
+    center = true
+})
