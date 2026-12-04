@@ -159,7 +159,8 @@ layer_rule({
     name = 'rofi_layer',
     match = { namespace = '^rofi$' },
     blur = true,
-    ignore_alpha = 0.2
+    ignore_alpha = 0.2,
+    animation = 'popin 82%'
 })
 -- ====================================================>
 --  Dunst (Notification Layer)
