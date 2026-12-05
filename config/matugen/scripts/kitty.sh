@@ -13,8 +13,7 @@
 # <========================================================>
 #       Send socket signals to kitty to update colors
 # <========================================================>
-for sock in /tmp/kitty/k*; do
-    [ -S "$sock" ] || continue
+for sock in $(awk '/@mykitty-[0-9]+$/ {print $NF}' /proc/net/unix | sort -u); do
     kitten @ --to "unix:${sock}" load-config "${HOME}/.config/kitty/kitty.conf" || true
 done
 # <========================================================>
