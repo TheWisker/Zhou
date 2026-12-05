@@ -101,7 +101,7 @@ rule({
 rule({
     name = 'satty',
     match = { class = 'com.gabm.satty' },
-    opacity = '1.0 1.0 1.0'
+    opacity = '1.0 override 1.0 override 1.0 override'
 })
 -- ====================================================>
 --  Picture-in-Picture (Floating Pinned Video)
@@ -120,7 +120,7 @@ rule({
     match = { class = '^(polkit-gnome-authentication-agent-1|hyprpolkitagent)$' },
     float = true,
     center = true,
-    opacity = '1.0 1.0'
+    opacity = '1.0 override 1.0 override'
 })
 -- ====================================================>
 --  Steam (Auxiliary Windows)
@@ -138,7 +138,7 @@ rule({
     name = 'games_static',
     match = { class = '^(steam_app_.*|gamescope|.*\\.exe)$' },
     fullscreen = true,
-    opacity = '1.0 1.0 1.0',
+    opacity = '1.0 override 1.0 override 1.0 override',
     no_blur = true,
     idle_inhibit = 'fullscreen'
 })
@@ -148,7 +148,7 @@ rule({
 rule({
     name = 'games_tagged',
     match = { tag = 'game*' },
-    opacity = '1.0 1.0 1.0',
+    opacity = '1.0 override 1.0 override 1.0 override',
     no_blur = true,
     idle_inhibit = 'fullscreen'
 })
