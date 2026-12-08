@@ -20,9 +20,9 @@
 /* <========================================================> */
 @define-color ring_inactive mix(@primary, @surface_container, 0.45);
 @define-color pill_border alpha(@outline_variant, 0.35);
-@define-color pill_bg alpha(@surface_container, 0.45);
-@define-color pill_bg_hover alpha(@surface_container_highest, 0.60);
-@define-color popup_bg alpha(@surface_container, 0.80);
+@define-color pill_bg alpha(@surface_container, 0.35);
+@define-color pill_bg_hover alpha(@surface_container_highest, 0.50);
+@define-color popup_bg alpha(@surface_container, 0.65);
 @define-color item_bg alpha(@surface_container_high, 0.85);
 @define-color item_bg_hover alpha(@surface_container_highest, 0.85);
 @define-color raven_p alpha(mix(@primary, @primary_container, 0.55), 0.72);

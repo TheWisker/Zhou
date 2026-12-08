@@ -178,5 +178,6 @@ layer_rule({
     name = 'ironbar_layer',
     match = { namespace = '^ironbar.*' },
     blur = true,
+    blur_popups = true,
     ignore_alpha = 0.2
 })
