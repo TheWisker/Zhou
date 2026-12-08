@@ -34,14 +34,16 @@ link_files() {
     # Create destination directory if it doesn't exist
     [[ -d "$dest" ]] || { echo "Creating directory '${dest}'..."; mkdir -p "$dest"; }
     echo "Symlinking Zhou configs to '${dest}'..."
-    # Recursively find all items in the source directory
-    find "$src" -type f -print0 | while IFS= read -r -d '' file; do
+    # Recursively find all files and symlinks in the source directory
+    find "$src" \( -type f -o -type l \) -print0 | while IFS= read -r -d '' file; do
         # Determine the relative path to file
         local relative="${file#$src/}"
         local target="${dest}/${relative}"
-        # Validate shebang and grant execution to the source file
-        read -r line < "$file"
-        [[ $line =~ ^#!.*(bash|dash|sh) ]] && chmod +x "$file"
+        # Validate shebang and grant execution to the source file (skip broken symlinks)
+        if [[ -f "$file" ]]; then
+            read -r line < "$file"
+            [[ $line =~ ^#!.*(bash|dash|sh) ]] && chmod +x "$file"
+        fi
         # Create the necessary directories in destination
         mkdir -p "$(dirname "$target")"
         # Link the file
