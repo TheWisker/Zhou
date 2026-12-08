@@ -33,7 +33,7 @@
     color14: {{colors.on_secondary_container.default.hex}};
     color15: {{colors.on_surface_variant.default.hex}};
     foreground: {{colors.on_surface.default.hex}};
-    background: {{colors.surface.default.hex}}bf;
+    background: {{colors.surface.default.hex}}99;
     wallpaper: "{{image}}";
     selected-urgent: linear-gradient(45, {{colors.primary.default.hex}}, {{colors.error.default.hex}});
     selected-active: linear-gradient(45, {{colors.primary.default.hex}}, {{colors.tertiary.default.hex}});
