@@ -69,9 +69,9 @@ this.mutex = -this.animation_duration
 function this:set(w, t)
     -- Default value
     t = t or 'random'
-    -- Create the command
+    -- Create the command (wait briefly for awww-daemon socket on startup)
     local cmd = format(
-        'awww img \'%s/%s\' --resize fit --filter Lanczos3 --transition-type %s --transition-step 90 --transition-fps %d --transition-duration %d',
+        'i=0; while [ $i -lt 40 ] && ! awww query >/dev/null 2>&1; do sleep 0.05; i=$((i+1)); done; awww img \'%s/%s\' --resize fit --filter Lanczos3 --transition-type %s --transition-step 90 --transition-fps %d --transition-duration %d',
         self.wallpaper_dir, w, self.transitions[t], self.fps, self.animation_duration
     )
     -- Execute command
