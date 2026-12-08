@@ -32,8 +32,8 @@ on('hyprland.start', function()
     dispatch(exec('sleep 2 && failsafe-check')) -- Report Btrfs boot rollback if any
     dispatch(exec('systemctl --user start autostart.target'))
     dispatch(exec('systemctl --user start hyprpolkitagent.service'))
-    dispatch(exec('awww-daemon'))        -- Wallpaper daemon
-    wallpaper:random()                   -- Set random wallpaper
+    dispatch(exec('awww-daemon --no-cache')) -- Wallpaper daemon (skip stale cache)
+    wallpaper:random(true)                   -- Set random wallpaper & immediate matugen update
     dispatch(exec('ironbar'))            -- Desktop bar
     dispatch(exec('hyprsunset'))         -- Nightlight filter
     dispatch(exec('copyq --start-server')) -- Clipboard history

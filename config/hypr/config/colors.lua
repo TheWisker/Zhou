@@ -24,13 +24,14 @@ this.template_path = os.getenv("HOME") .. '/.config/matugen/out/hyprland.lua'
 -- ====================================================>
 --  [Imports] Lua:
 -- ====================================================>
-local execute = os.execute
 local format = string.format
 -- ====================================================>
 --  [Imports] Hyprland:
 -- ====================================================>
 local timer = hl.timer
 local config = hl.config
+local exec = hl.dsp.exec_cmd
+local dispatch = hl.dispatch
 -- ====================================================>
 -- [Functions] Colors:
 -- ====================================================>
@@ -104,21 +105,23 @@ end
 -- ====================================================>
 --  Update the color palette based on a wallpaper
 -- ====================================================>
-function this:update(w)
+function this:update(w, immediate)
     -- Cancel the existing timer if called again within timeout
     if self._update_timer then
         self._update_timer:set_enabled(false)
         self._update_timer = nil
     end
-    -- Create a new oneshot timer
+    local cmd = format(
+        [[cd ~/.config/matugen && matugen --quiet --source-color-index 0 -m dark -r lanczos3 --prefer %s image '%s']],
+        self.preference, w
+    )
+    -- On startup, dispatch immediately instead of relying on hl.timer
+    if immediate then
+        return dispatch(exec(cmd))
+    end
+    -- Create a new oneshot timer for interactive debounce
     self._update_timer = timer(function()
-        -- Create the command
-        local cmd = format(
-            [[cd ~/.config/matugen && matugen --quiet --source-color-index 0 -m dark -r lanczos3 --prefer %s image '%s' &]],
-            self.preference, w
-        )
-        -- Execute the command
-        execute(cmd)
+        dispatch(exec(cmd))
         -- Clean up timer reference once executed
         self._update_timer = nil
     end, { timeout = self.timeout, type = 'oneshot' })

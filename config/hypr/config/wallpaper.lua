@@ -66,7 +66,7 @@ this.mutex = -this.animation_duration
 -- ============================================================================>
 --  Set wallpaper dispatcher
 -- ============================================================================>
-function this:set(w, t)
+function this:set(w, t, immediate)
     -- Default value
     t = t or 'random'
     -- Create the command (wait briefly for awww-daemon socket on startup)
@@ -77,16 +77,16 @@ function this:set(w, t)
     -- Execute command
     dispatch(exec(cmd))
     -- Execute color palette update
-    return colors:update(self.wallpaper_dir .. '/' .. w)
+    return colors:update(self.wallpaper_dir .. '/' .. w, immediate)
 end
 -- ============================================================================>
 --  Set a random image as wallpaper
 -- ============================================================================>
-function this:random()
+function this:random(immediate)
     if #self.wallpapers == 0 then return end
     self.index = random(1, #self.wallpapers)
     -- Dispatch setting the wallpaper
-    self:set(self.wallpapers[self.index], 'random')
+    self:set(self.wallpapers[self.index], 'random', immediate)
 end
 -- ============================================================================>
 --  Set next image in queue as wallpaper
