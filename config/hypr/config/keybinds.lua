@@ -105,7 +105,7 @@ local actions = {
     suspend = 'systemctl suspend',
     shutdown = 'systemctl poweroff',
     lock = 'hyprlock -q',
-    exit = 'hyprctl dispatch exit',
+    exit = 'hyprctl dispatch "hl.dsp.exit()"',
     hibernate = 'systemctl hibernate'
   },
   screenshot = {

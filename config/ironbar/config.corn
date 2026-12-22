@@ -475,7 +475,7 @@ let {
                   { type = "button" name = "pm-hibernate" class = "pm-btn" label = "" on_click = "!hyprctl eval \"pm_action('hibernate')\"" }
                   { type = "button" name = "pm-restart" class = "pm-btn" label = "󰜉" on_click = "!ironbar bar pm-bar hide && systemctl reboot" }
                   { type = "button" name = "pm-shutdown" class = "pm-btn" label = "󰐥" on_click = "!ironbar bar pm-bar hide && systemctl poweroff" }
-                  { type = "button" name = "pm-exit" class = "pm-btn" label = "" on_click = "!ironbar bar pm-bar hide && hyprctl dispatch exit" }
+                  { type = "button" name = "pm-exit" class = "pm-btn" label = "" on_click = "!ironbar bar pm-bar hide && hyprctl dispatch 'hl.dsp.exit()'" }
                 ]
               }
               {
