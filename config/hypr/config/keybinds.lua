@@ -482,10 +482,11 @@ bind_dual(
   end, 'Toggle invert shader on focused window'
 )
 -- =================================================================>
---  Cycle FX Shaders (Luma / Chroma / Retro / Posterize / CRT / Off)
+--  Cycle FX Shaders (Luma / Wavy / Chroma / Retro / Posterize / CRT / Off)
 -- =================================================================>
 local fx_shaders = {
   { name = 'Luma',      file = 'luma.glsl' },
+  { name = 'Wavy',      file = 'wavy.glsl' },
   { name = 'Chroma',    file = 'chroma.glsl' },
   { name = 'Retro',     file = 'retro.glsl' },
   { name = 'Posterize', file = 'posterize.glsl' },
@@ -497,7 +498,7 @@ bind(mod .. ' + ALT + E', function()
   -- Get currently active window if any
   local w = get_active_window()
   if not w then return end
-  -- Advance per-window FX shader state: Off -> Luma -> Chroma -> Retro -> Posterize -> CRT -> Off
+  -- Advance per-window FX shader state: Off -> Luma -> Wavy -> Chroma -> Retro -> Posterize -> CRT -> Off
   local cur = fx_shader_state[w.address] or 0
   local nxt = (cur + 1) % (#fx_shaders + 1)
   if nxt == 0 then
@@ -508,7 +509,7 @@ bind(mod .. ' + ALT + E', function()
     osd.message('FX Shader: ' .. fx_shaders[nxt].name)
   end
   fx_shader_state[w.address] = (nxt == 0) and nil or nxt
-end, { description = 'Cycle FX shaders (Luma, Chroma, Retro, Posterize, CRT, Off) on focused window' })
+end, { description = 'Cycle FX shaders (Luma, Wavy, Chroma, Retro, Posterize, CRT, Off) on focused window' })
 -- =================================================================>
 --  Toggle Privacy Shader (Stacked via +shader tag)
 -- =================================================================>

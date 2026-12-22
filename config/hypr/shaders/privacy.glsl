@@ -5,19 +5,21 @@ uniform sampler2D tex;
 out vec4 fragColor;
 
 void main() {
-    // Coarse pixelation + 9-tap box blur so text is completely unreadable
-    vec2 uv = (floor(v_texcoord * 48.0) + 0.5) / 48.0;
-    vec2 stepUv = vec2(1.0 / 48.0);
+    // Smooth 5x5 Gaussian-weighted blur (unreadable text, clean frosted look)
+    vec2 stepUv = vec2(0.006, 0.009);
+    vec3 acc = vec3(0.0);
+    float weightSum = 0.0;
 
-    vec4 acc = vec4(0.0);
-    for (int x = -1; x <= 1; x++) {
-        for (int y = -1; y <= 1; y++) {
-            acc += texture(tex, clamp(uv + vec2(float(x), float(y)) * stepUv, 0.0, 1.0));
+    for (int x = -2; x <= 2; x++) {
+        for (int y = -2; y <= 2; y++) {
+            float w = exp(-float(x * x + y * y) / 4.5);
+            vec4 s = texture(tex, clamp(v_texcoord + vec2(float(x), float(y)) * stepUv, 0.0, 1.0));
+            acc += (s.rgb / max(s.a, 1e-5)) * w;
+            weightSum += w;
         }
     }
-    acc /= 9.0;
 
     float a = texture(tex, v_texcoord).a;
-    vec3 col = (acc.rgb / max(acc.a, 1e-5)) * 0.65;
+    vec3 col = (acc / weightSum) * 0.90;
     fragColor = vec4(clamp(col, 0.0, 1.0) * a, a);
 }
