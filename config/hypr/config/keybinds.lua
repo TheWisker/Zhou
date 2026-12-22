@@ -408,9 +408,12 @@ bind_dual(
     local w = get_active_window()
     if not w then return end
     -- Check if in our special workspace
+    local privacy_tag = shader_path .. 'privacy.glsl'
     if w.workspace.name == 'special:secret' then
+      dispatch(window.tag({ window = 'address:' .. w.address, tag = '-shader:' .. privacy_tag }))
       dispatch(window.move({ workspace = 'm+0', follow = false }))            -- Send to current workspace
     else
+      dispatch(window.tag({ window = 'address:' .. w.address, tag = '+shader:' .. privacy_tag }))
       dispatch(window.move({ workspace = 'special:secret', follow = false })) -- Send to special workspace
     end
   end, 'Toggle hide focused window secretly'
@@ -479,12 +482,14 @@ bind_dual(
   end, 'Toggle invert shader on focused window'
 )
 -- =================================================================>
---  Cycle FX Shaders (Luma / Wavy / CRT / Off)
+--  Cycle FX Shaders (Luma / Chroma / Retro / Posterize / CRT / Off)
 -- =================================================================>
 local fx_shaders = {
-  { name = 'Luma', file = 'luma.glsl' },
-  { name = 'Wavy', file = 'wavy.glsl' },
-  { name = 'CRT',  file = 'crt.glsl' },
+  { name = 'Luma',      file = 'luma.glsl' },
+  { name = 'Chroma',    file = 'chroma.glsl' },
+  { name = 'Retro',     file = 'retro.glsl' },
+  { name = 'Posterize', file = 'posterize.glsl' },
+  { name = 'CRT',       file = 'crt.glsl' },
 }
 local fx_shader_state = {}
 
@@ -492,7 +497,7 @@ bind(mod .. ' + ALT + E', function()
   -- Get currently active window if any
   local w = get_active_window()
   if not w then return end
-  -- Advance per-window FX shader state: Off -> Luma -> Wavy -> CRT -> Off
+  -- Advance per-window FX shader state: Off -> Luma -> Chroma -> Retro -> Posterize -> CRT -> Off
   local cur = fx_shader_state[w.address] or 0
   local nxt = (cur + 1) % (#fx_shaders + 1)
   if nxt == 0 then
@@ -503,7 +508,31 @@ bind(mod .. ' + ALT + E', function()
     osd.message('FX Shader: ' .. fx_shaders[nxt].name)
   end
   fx_shader_state[w.address] = (nxt == 0) and nil or nxt
-end, { description = 'Cycle FX shaders (Luma, Wavy, CRT, Off) on focused window' })
+end, { description = 'Cycle FX shaders (Luma, Chroma, Retro, Posterize, CRT, Off) on focused window' })
+-- =================================================================>
+--  Toggle Privacy Shader (Stacked via +shader tag)
+-- =================================================================>
+bind(mod .. ' + ALT + B', function()
+  local w = get_active_window()
+  if not w then return end
+  local tag_name = 'shader:' .. shader_path .. 'privacy.glsl'
+  local has_privacy = false
+  if w.tags then
+    for _, t in ipairs(w.tags) do
+      if (t == tag_name) then
+        has_privacy = true
+        break
+      end
+    end
+  end
+  if has_privacy then
+    dispatch(window.tag({ window = 'address:' .. w.address, tag = '-' .. tag_name }))
+    osd.message('Privacy Shader: Off')
+  else
+    dispatch(window.tag({ window = 'address:' .. w.address, tag = '+' .. tag_name }))
+    osd.message('Privacy Shader: On')
+  end
+end, { description = 'Toggle privacy blur shader on focused window' })
 -- =================================================================>
 --  Pause Process
 -- =================================================================>
@@ -1032,7 +1061,17 @@ bind_dual(
 bind_dual(
   mod .. ' + ALT + H',
   dsp(workspace.toggle_special('hidden')), 'Toggle hidden workspace to view minimized windows',
-  dsp(workspace.toggle_special('secret')), 'Toggle secret workspace to view secretly hidden windows'
+  function()
+    local m = get_active_monitor()
+    local privacy_tag = 'shader:' .. shader_path .. 'privacy.glsl'
+    local opening = not (m and m.special_workspace and m.special_workspace.name == 'special:secret')
+    for _, w in ipairs(get_windows()) do
+      if w.workspace and w.workspace.name == 'special:secret' then
+        dispatch(window.tag({ window = 'address:' .. w.address, tag = (opening and '-' or '+') .. privacy_tag }))
+      end
+    end
+    dispatch(workspace.toggle_special('secret'))
+  end, 'Toggle secret workspace to view secretly hidden windows'
 )
 -- =================================================================>
 --  [Binds] Global Keyboard (Move Workspaces):
