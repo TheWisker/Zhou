@@ -7,14 +7,13 @@ out vec4 fragColor;
 
 void main() {
     vec2 uv = v_texcoord;
-    float amplitude = 0.015;
-    float frequency = 15.0;
+    float ampX = 0.008;
+    float ampY = 0.003;
 
-    // Displace X coordinates based on Y position and time
-    uv.x += sin(uv.y * frequency + time) * amplitude;
+    // Smooth horizontal + subtle vertical wave; fade displacement near edges to avoid smearing
+    vec2 edge = smoothstep(vec2(0.0), vec2(0.04), uv) * smoothstep(vec2(1.0), vec2(0.96), uv);
+    uv.x += sin(uv.y * 18.0 + time) * ampX * edge.x;
+    uv.y += cos(uv.x * 12.0 + time) * ampY * edge.y;
 
-    // Clamp to prevent out-of-bounds texture fetching
-    uv = clamp(uv, 0.0, 1.0);
-
-    fragColor = texture(tex, uv);
+    fragColor = texture(tex, clamp(uv, 0.0, 1.0));
 }
