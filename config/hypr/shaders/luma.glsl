@@ -4,30 +4,28 @@ in vec2 v_texcoord;
 uniform sampler2D tex;
 out vec4 fragColor;
 
-const float THRESHOLD = 0.70;
-const float INTENSITY = 1.25;
-
 void main() {
     vec4 base = texture(tex, v_texcoord);
-    vec2 texel = 2.0 / vec2(textureSize(tex, 0));
+    vec3 col = base.rgb;
 
-    vec3 bloom = vec3(0.0);
-    float weightSum = 0.0;
+    // Perceptual luminance
+    float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
 
-    for (int x = -2; x <= 2; x++) {
-        for (int y = -2; y <= 2; y++) {
-            vec2 sampleUv = clamp(v_texcoord + vec2(float(x), float(y)) * texel, 0.0, 1.0);
-            vec3 s = texture(tex, sampleUv).rgb;
+    // Subtle vibrance boost (enhances muted colors without clipping saturated ones)
+    float maxC = max(col.r, max(col.g, col.b));
+    float minC = min(col.r, min(col.g, col.b));
+    float sat = maxC - minC;
+    float vibrance = 0.35 * (1.0 - sat);
+    col = mix(vec3(lum), col, 1.0 + vibrance);
 
-            float lum = dot(s, vec3(0.2126, 0.7152, 0.0722));
-            float mask = smoothstep(THRESHOLD, 1.0, lum);
+    // Subtle cinematic split-tone: cool indigo shadows, warm golden highlights
+    vec3 shadowTint = vec3(0.95, 0.97, 1.06);
+    vec3 highTint   = vec3(1.05, 1.01, 0.95);
+    col *= mix(shadowTint, highTint, smoothstep(0.15, 0.85, lum));
 
-            float w = exp(-float(x * x + y * y) / 4.0);
-            bloom += s * mask * w;
-            weightSum += w;
-        }
-    }
+    // Crisp S-curve micro-contrast + gentle highlight lift
+    vec3 contrasted = col * col * (3.0 - 2.0 * col);
+    col = mix(col, contrasted, 0.22);
 
-    bloom /= weightSum;
-    fragColor = vec4(clamp(base.rgb + bloom * INTENSITY, 0.0, 1.0), base.a);
+    fragColor = vec4(clamp(col, 0.0, 1.0), base.a);
 }
