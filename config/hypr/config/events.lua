@@ -26,6 +26,7 @@ local wallpaper = require('config.wallpaper')
 --  [Event] Hyprland Start:
 -- ======================================================>
 on('hyprland.start', function()
+    dispatch(exec('dbus-update-activation-environment --systemd --all')) -- Sync Hyprland env to D-Bus/systemd
     dispatch(exec('hyprpm reload -n'))   -- Ensure plugins are loaded
     dispatch(exec('hypridle'))           -- Idle daemon
     dispatch(exec('sleep 2 && failsafe-check')) -- Report Btrfs boot rollback if any
