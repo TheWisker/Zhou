@@ -10,6 +10,13 @@ float hash12(vec2 p) {
     return fract((p3.x + p3.y) * p3.z);
 }
 
+// Rotate hue around the luma axis without inverting brightness (keeps dark themes dark)
+vec3 hueRotate(vec3 col, float angle) {
+    const vec3 k = vec3(0.57735);
+    float cosA = cos(angle);
+    return col * cosA + cross(k, col) * sin(angle) + k * dot(k, col) * (1.0 - cosA);
+}
+
 void main() {
     // Jittered 11x11 Gaussian blur: eliminates grid/stripe artifacts while keeping wide spread
     vec2 stepUv = vec2(0.011, 0.015);
@@ -33,5 +40,11 @@ void main() {
 
     float a = texture(tex, v_texcoord).a;
     vec3 col = (acc / weightSum) * 0.85;
+
+    // Controlled hue shift (~135 deg) + slight desaturation/tint to obscure recognizable UI colors
+    float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
+    col = hueRotate(col, 2.356);
+    col = mix(vec3(lum), col, 0.65) * vec3(0.92, 0.96, 1.06);
+
     fragColor = vec4(clamp(col, 0.0, 1.0) * a, a);
 }
