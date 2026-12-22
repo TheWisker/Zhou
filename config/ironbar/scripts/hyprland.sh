@@ -28,6 +28,7 @@ CURRENT_SUBMAP="$(hyprctl submap 2>/dev/null)"
 [ "$CURRENT_SUBMAP" = 'default' ] && CURRENT_SUBMAP=''
 printf '%s' "$CURRENT_SUBMAP" > '/dev/shm/ironbar_submap'
 printf '0' > '/dev/shm/ironbar_has_pips'
+ironbar var set submap "$CURRENT_SUBMAP" >/dev/null 2>&1
 # <=====================================================================>
 #  [Lock] Single instance enforcement:
 # <=====================================================================>
@@ -269,6 +270,7 @@ WATCHDOG_PID=$!
                 'submap>>'*)
                     sub="${line#*>>}"
                     printf '%s' "$sub" > '/dev/shm/ironbar_submap'
+                    ironbar var set submap "$sub" >/dev/null 2>&1
                     if [ -n "$sub" ]; then
                         ironbar var set show_submapip '1' >/dev/null 2>&1
                     else

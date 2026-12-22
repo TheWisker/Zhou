@@ -100,7 +100,7 @@ let {
           orientation = "horizontal"
           widgets = [
             // Show the current keybinding submap
-            { type = "bindmode" name = "submap" justify = "center" }
+            { type = "label" name = "submap" show_if = "#submap" label = "#submap" justify = "center" }
             // Show pip special workspaces indicators (✹ ❂ ⚙ )
             { type = "label" name = "pip-desktop" show_if = "#pip_desktop" label = "#pip_desktop" justify = "center" }
             { type = "label" name = "pip-hidden" show_if = "#pip_hidden" label = "#pip_hidden" justify = "center" }
@@ -501,6 +501,7 @@ let {
     // =======================================================>
     show_submapip = 0
     show_window = 0
+    submap = ""
     // =======================================================>
     pip_desktop = ""
     pip_hidden = ""
