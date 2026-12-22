@@ -479,6 +479,32 @@ bind_dual(
   end, 'Toggle invert shader on focused window'
 )
 -- =================================================================>
+--  Cycle FX Shaders (Luma / Wavy / CRT / Off)
+-- =================================================================>
+local fx_shaders = {
+  { name = 'Luma', file = 'luma.glsl' },
+  { name = 'Wavy', file = 'wavy.glsl' },
+  { name = 'CRT',  file = 'crt.glsl' },
+}
+local fx_shader_state = {}
+
+bind(mod .. ' + ALT + E', function()
+  -- Get currently active window if any
+  local w = get_active_window()
+  if not w then return end
+  -- Advance per-window FX shader state: Off -> Luma -> Wavy -> CRT -> Off
+  local cur = fx_shader_state[w.address] or 0
+  local nxt = (cur + 1) % (#fx_shaders + 1)
+  if nxt == 0 then
+    hl.plugin.HyprWindowShade.togglewindowshader(shader_path .. fx_shaders[cur].file)
+    osd.message('FX Shader: Off')
+  else
+    hl.plugin.HyprWindowShade.togglewindowshader(shader_path .. fx_shaders[nxt].file)
+    osd.message('FX Shader: ' .. fx_shaders[nxt].name)
+  end
+  fx_shader_state[w.address] = (nxt == 0) and nil or nxt
+end, { description = 'Cycle FX shaders (Luma, Wavy, CRT, Off) on focused window' })
+-- =================================================================>
 --  Pause Process
 -- =================================================================>
 bind(mod .. ' + Pause', function()
