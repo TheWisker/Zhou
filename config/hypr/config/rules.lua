@@ -159,6 +159,7 @@ layer_rule({
     name = 'rofi_layer',
     match = { namespace = '^rofi$' },
     blur = true,
+    dim_around = true,
     ignore_alpha = 0.2,
     animation = 'popin 82%'
 })

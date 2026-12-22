@@ -105,7 +105,7 @@ local actions = {
     suspend = 'systemctl suspend',
     shutdown = 'systemctl poweroff',
     lock = 'hyprlock -q',
-    exit = 'hyprctl dispatch "hl.dsp.exit()"',
+    exit = 'hyprctl dispatch exit',
     hibernate = 'systemctl hibernate'
   },
   screenshot = {
@@ -261,18 +261,14 @@ end
 -- =================================================================>
 --  General Stasher
 -- =================================================================>
-local function toggle_stash_all(name)
+local function unstash_all(name)
   -- Get our special workspace
   local wksp = get_workspace('special:' .. name)
-  -- Check if our special workspace has windows
+  -- Only restore if our special workspace actually has windows
   if wksp and (wksp.windows > 0) then
-    -- Get our special workspace windows
     local wksp_windows = get_windows({ workspace = 'special:' .. name })
-    -- Loop through our special workspace windows
     for _, w in ipairs(wksp_windows) do
-      -- Set fallback to current workspace
       local target = 'e+0'
-      -- Get origin workspace from tag
       if w.tags then
         for _, t in ipairs(w.tags) do
           if t:match('^' .. name .. 'orig_') then
@@ -282,11 +278,19 @@ local function toggle_stash_all(name)
           end
         end
       end
-      -- Dispatch move to target workspace
       dispatch(
         window.move({ window = 'address:' .. w.address, workspace = target, follow = false })
       )
     end
+  end
+end
+-- =================================================================>
+local function toggle_stash_all(name)
+  -- Get our special workspace
+  local wksp = get_workspace('special:' .. name)
+  -- Check if our special workspace has windows
+  if wksp and (wksp.windows > 0) then
+    unstash_all(name)
   else
     -- Loop through all windows
     for _, w in ipairs(get_windows()) do
@@ -1497,23 +1501,31 @@ bind(mod .. ' + Escape', function()
 end, { description = 'Open power menu and enter submap' })
 -- =================================================================>
 define_submap('powermenu', function()
-  -- Helper to exit submap, hide UI, and execute target command
-  local function close_pm(cmd)
+  -- Helper to hide UI, optionally reset submap & unstash windows, and execute target command
+  local function close_pm(cmd, restore)
     return function()
-      dispatch(submap('reset'))
-      dispatch(exec(actions.desktop.session_popup.hide))
-      toggle_stash_all('powermenu')
+      if restore ~= false then
+        dispatch(submap('reset'))
+        dispatch(exec(actions.desktop.session_popup.hide))
+        unstash_all('powermenu')
+      else
+        dispatch(exec(actions.desktop.session_popup.hide))
+      end
       if cmd then dispatch(exec(cmd)) end
     end
   end
-  bind('P', close_pm(actions.session.shutdown), { description = 'Shutdown' })
-  bind('S', close_pm(actions.session.suspend), { description = 'Suspend' })
-  bind('H', close_pm(actions.session.hibernate), { description = 'Hibernate' })
-  bind('E', close_pm(actions.session.exit), { description = 'Exit' })
-  bind('R', close_pm(actions.session.restart), { description = 'Restart' })
-  bind('L', close_pm(actions.session.lock), { description = 'Lock' })
-  bind('Escape', close_pm(nil), { description = 'Hide power menu and exit submap' })
-  bind('catchall', close_pm(nil), { description = 'Hide power menu and exit submap' })
+  _G.pm_action = function(key)
+    local restore = (key == 'lock' or key == 'suspend' or key == 'hibernate' or key == nil)
+    close_pm(key and actions.session[key] or nil, restore)()
+  end
+  bind('P', close_pm(actions.session.shutdown, false), { description = 'Shutdown' })
+  bind('S', close_pm(actions.session.suspend, true), { description = 'Suspend' })
+  bind('H', close_pm(actions.session.hibernate, true), { description = 'Hibernate' })
+  bind('E', close_pm(actions.session.exit, false), { description = 'Exit' })
+  bind('R', close_pm(actions.session.restart, false), { description = 'Restart' })
+  bind('L', close_pm(actions.session.lock, true), { description = 'Lock' })
+  bind('Escape', close_pm(nil, true), { description = 'Hide power menu and exit submap' })
+  bind('catchall', close_pm(nil, true), { description = 'Hide power menu and exit submap' })
 end)
 -- =================================================================>
 bind_dual(

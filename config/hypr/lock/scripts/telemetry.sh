@@ -121,8 +121,9 @@ case "$mode" in
                 ;;
             'toggle')
                 caffine 'toggle'
-                # Update hyprlock UI
+                # Update hyprlock UI and sync ironbar raven state
                 pkill -USR2 'hyprlock'
+                "$HOME/.config/ironbar/scripts/raven.sh" caffine >/dev/null 2>&1 &
                 ;;
         esac
         ;;

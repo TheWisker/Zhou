@@ -470,12 +470,12 @@ let {
                 name = "pm-innerbox-1"
                 orientation = "vertical"
                 widgets = [
-                  { type = "button" name = "pm-lock" class = "pm-btn" label = "" on_click = "!ironbar bar pm-bar hide %% hyprlock -q" }
-                  { type = "button" name = "pm-suspend" class = "pm-btn" label = "󰤄" on_click = "!ironbar bar pm-bar hide && systemctl suspend" }
-                  { type = "button" name = "pm-hibernate" class = "pm-btn" label = "" on_click = "!ironbar bar pm-bar hide && systemctl hibernate" }
+                  { type = "button" name = "pm-lock" class = "pm-btn" label = "" on_click = "!hyprctl eval \"pm_action('lock')\"" }
+                  { type = "button" name = "pm-suspend" class = "pm-btn" label = "󰤄" on_click = "!hyprctl eval \"pm_action('suspend')\"" }
+                  { type = "button" name = "pm-hibernate" class = "pm-btn" label = "" on_click = "!hyprctl eval \"pm_action('hibernate')\"" }
                   { type = "button" name = "pm-restart" class = "pm-btn" label = "󰜉" on_click = "!ironbar bar pm-bar hide && systemctl reboot" }
                   { type = "button" name = "pm-shutdown" class = "pm-btn" label = "󰐥" on_click = "!ironbar bar pm-bar hide && systemctl poweroff" }
-                  { type = "button" name = "pm-exit" class = "pm-btn" label = "" on_click = "!ironbar bar pm-bar hide && hyprctl dispatch 'hl.dsp.exit()'" }
+                  { type = "button" name = "pm-exit" class = "pm-btn" label = "" on_click = "!ironbar bar pm-bar hide && hyprctl dispatch exit" }
                 ]
               }
               {

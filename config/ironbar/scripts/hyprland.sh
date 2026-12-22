@@ -24,7 +24,10 @@ ICON_WKSP_PRIMARY='1 '; ICON_WKSP_SECONDARY='2 '
 #  [Variables] PID:
 # <=====================================================================>
 WATCHDOG_PID=''
-CURRENT_SUBMAP=''
+CURRENT_SUBMAP="$(hyprctl submap 2>/dev/null)"
+[ "$CURRENT_SUBMAP" = 'default' ] && CURRENT_SUBMAP=''
+printf '%s' "$CURRENT_SUBMAP" > '/dev/shm/ironbar_submap'
+printf '0' > '/dev/shm/ironbar_has_pips'
 # <=====================================================================>
 #  [Lock] Single instance enforcement:
 # <=====================================================================>
@@ -150,14 +153,17 @@ update_pips() {
     #  Special Pips (Desktop, Hidden, Secret) & Submap Visibility
     # <=================================================================>
 
+    local has_pips='0'
     local has_submapip='0'
-    [ -n "$CURRENT_SUBMAP" ] && has_submapip='1'
+    local cur_submap=''
+    read -r cur_submap 2>/dev/null < '/dev/shm/ironbar_submap'
+    [ -n "$cur_submap" ] && has_submapip='1'
 
     # Desktop workspace
     if echo "$wk" | grep -q '"name": "special:desktop"'; then
         ironbar var set pip_desktop "$ICON_WKSP_DESKTOP" >/dev/null 2>&1
         ironbar style add-class submapip-custom 'pip-dsk-active' >/dev/null 2>&1
-        has_submapip='1'
+        has_pips='1'
     else
         ironbar var set pip_desktop '' >/dev/null 2>&1
         ironbar style remove-class submapip-custom 'pip-dsk-active' >/dev/null 2>&1
@@ -167,12 +173,12 @@ update_pips() {
         ironbar var set pip_hidden "$ICON_WKSP_HIDDEN" >/dev/null 2>&1
         ironbar style add-class submapip-custom 'pip-hid-active' >/dev/null 2>&1
         ironbar style remove-class submapip-custom 'pip-hid-inactive' >/dev/null 2>&1
-        has_submapip='1'
+        has_pips='1'
     elif echo "$wk" | grep -q '"name": "special:hidden"'; then
         ironbar var set pip_hidden "$ICON_WKSP_HIDDEN" >/dev/null 2>&1
         ironbar style add-class submapip-custom 'pip-hid-inactive' >/dev/null 2>&1
         ironbar style remove-class submapip-custom 'pip-hid-active' >/dev/null 2>&1
-        has_submapip='1'
+        has_pips='1'
     else
         ironbar var set pip_hidden '' >/dev/null 2>&1
         ironbar style remove-class submapip-custom 'pip-hid-active' >/dev/null 2>&1
@@ -182,7 +188,7 @@ update_pips() {
     if [ "$ws" = 'special:secret' ]; then
         ironbar var set pip_secret "$ICON_WKSP_SECRET" >/dev/null 2>&1
         ironbar style add-class submapip-custom 'pip-sec-active' >/dev/null 2>&1
-        has_submapip='1'
+        has_pips='1'
     else
         ironbar var set pip_secret '' >/dev/null 2>&1
         ironbar style remove-class submapip-custom 'pip-sec-active' >/dev/null 2>&1
@@ -192,12 +198,12 @@ update_pips() {
         ironbar var set pip_primary "$ICON_WKSP_PRIMARY" >/dev/null 2>&1
         ironbar style add-class submapip-custom 'pip-primary-active' >/dev/null 2>&1
         ironbar style remove-class submapip-custom 'pip-primary-inactive' >/dev/null 2>&1
-        has_submapip='1'
+        has_pips='1'
     elif echo "$wk" | grep -q '"name": "special:primary"'; then
         ironbar var set pip_primary "$ICON_WKSP_PRIMARY" >/dev/null 2>&1
         ironbar style add-class submapip-custom 'pip-primary-inactive' >/dev/null 2>&1
         ironbar style remove-class submapip-custom 'pip-primary-active' >/dev/null 2>&1
-        has_submapip='1'
+        has_pips='1'
     else
         ironbar var set pip_primary '' >/dev/null 2>&1
         ironbar style remove-class submapip-custom 'pip-primary-active' >/dev/null 2>&1
@@ -208,18 +214,20 @@ update_pips() {
         ironbar var set pip_secondary "$ICON_WKSP_SECONDARY" >/dev/null 2>&1
         ironbar style add-class submapip-custom 'pip-secondary-active' >/dev/null 2>&1
         ironbar style remove-class submapip-custom 'pip-secondary-inactive' >/dev/null 2>&1
-        has_submapip='1'
+        has_pips='1'
     elif echo "$wk" | grep -q '"name": "special:secondary"'; then
         ironbar var set pip_secondary "$ICON_WKSP_SECONDARY" >/dev/null 2>&1
         ironbar style add-class submapip-custom 'pip-secondary-inactive' >/dev/null 2>&1
         ironbar style remove-class submapip-custom 'pip-secondary-active' >/dev/null 2>&1
-        has_submapip='1'
+        has_pips='1'
     else
         ironbar var set pip_secondary '' >/dev/null 2>&1
         ironbar style remove-class submapip-custom 'pip-secondary-active' >/dev/null 2>&1
         ironbar style remove-class submapip-custom 'pip-secondary-inactive' >/dev/null 2>&1
     fi
 
+    printf '%s' "$has_pips" > '/dev/shm/ironbar_has_pips'
+    [ "$has_pips" = '1' ] && has_submapip='1'
     ironbar var set show_submapip "$has_submapip" >/dev/null 2>&1
 }
 
@@ -253,14 +261,32 @@ WATCHDOG_PID=$!
 #  Start hyprland socket listening loop
 # <=====================================================================>
 # Executed in background so 'wait' can catch interruptions instantly
+# Dedicated fast-path listener for submap events (never blocked by window burst updates)
 (
     while true; do
         socat -U - "UNIX-CONNECT:$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock" | while read -r line; do
             case "$line" in
                 'submap>>'*)
-                    CURRENT_SUBMAP="${line#*>>}"
-                    update_pips
+                    sub="${line#*>>}"
+                    printf '%s' "$sub" > '/dev/shm/ironbar_submap'
+                    if [ -n "$sub" ]; then
+                        ironbar var set show_submapip '1' >/dev/null 2>&1
+                    else
+                        hp='0'
+                        read -r hp 2>/dev/null < '/dev/shm/ironbar_has_pips'
+                        ironbar var set show_submapip "${hp:-0}" >/dev/null 2>&1
+                    fi
                 ;;
+            esac
+        done
+        sleep 1
+    done
+) >/dev/null 2>&1 &
+
+(
+    while true; do
+        socat -U - "UNIX-CONNECT:$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock" | while read -r line; do
+            case "$line" in
                 'pin>>'*)
                     update_window
                 ;;
