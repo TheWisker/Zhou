@@ -1525,6 +1525,7 @@ define_submap('powermenu', function()
   bind('R', close_pm(actions.session.restart, false), { description = 'Restart' })
   bind('L', close_pm(actions.session.lock, true), { description = 'Lock' })
   bind('Escape', close_pm(nil, true), { description = 'Hide power menu and exit submap' })
+  bind('mouse:272', function() end, { non_consuming = true, description = 'Allow left-click on power menu' })
   bind('catchall', close_pm(nil, true), { description = 'Hide power menu and exit submap' })
 end)
 -- =================================================================>
