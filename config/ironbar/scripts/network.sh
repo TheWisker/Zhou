@@ -23,7 +23,7 @@ ICON_ETH='󰈀'; ICON_WIFI='󰤨'; ICON_OFF='󰤭'
 # <================================================================>
 case "$1" in
     "status")
-        PREV_NET=''; PREV_BT=''
+        PREV_NET=''
         # <========================================================>
         #  Loop indefinitely
         # <========================================================>
@@ -31,7 +31,7 @@ case "$1" in
         # <========================================================>
         #  Default state is offline
         # <========================================================>
-        OUTPUT_STR="$ICON_OFF"; NET_CLS='0'; BT_CLS='0'
+        OUTPUT_STR="$ICON_OFF"; NET_CLS='0'
         # <========================================================>
         #  Iterate over available interfaces (ethernet, wifi, usb)
         # <========================================================>
@@ -55,12 +55,6 @@ case "$1" in
             fi
         done
         # <========================================================>
-        #  Check Bluetooth status efficiently
-        # <========================================================>
-        if command -v bluetoothctl >/dev/null 2>&1; then
-            bluetoothctl devices Connected 2>/dev/null | grep -q . 1>&2 2>/dev/null && BT_CLS='1'
-        fi
-        # <========================================================>
         # Output & Variables for Ironbar
         # <========================================================>
         printf '%s\n' "$OUTPUT_STR"
@@ -71,14 +65,6 @@ case "$1" in
                 ironbar style remove-class comms-custom 'net-off' >/dev/null 2>&1
             fi
             PREV_NET="$NET_CLS"
-        fi
-        if [ "$BT_CLS" != "$PREV_BT" ]; then
-            if [ "$BT_CLS" = '1' ]; then
-                ironbar style add-class comms-custom 'bt-on' >/dev/null 2>&1
-            else
-                ironbar style remove-class comms-custom 'bt-on' >/dev/null 2>&1
-            fi
-            PREV_BT="$BT_CLS"
         fi
         sleep 2;
         # <========================================================>

@@ -124,7 +124,7 @@ type = 'SchemeExpressive'
 # <==================================================================>
 input_path = '~/.config/matugen/templates/svgs.sh'
 output_path = '~/.config/matugen/out/svgs.sh'
-post_hook = '~/.config/matugen/scripts/svgs.sh; sleep 1; pkill ironbar; sleep 1; ironbar &>/dev/null &'
+post_hook = '~/.config/matugen/scripts/svgs.sh; sleep 1; pkill -x ironbard; sleep 1; ironbar &>/dev/null &'
 type = 'SchemeExpressive'
 # <==================================================================>
 [templates.vinyl_img]

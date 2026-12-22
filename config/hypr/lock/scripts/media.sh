@@ -56,6 +56,9 @@ CACHE_CAVA_CFG='/dev/shm/hyprlock_cava.conf'
 CACHE_CAVA_OUT='/dev/shm/hyprlock_cava.out'
 CACHE_CAVA_PID='/dev/shm/hyprlock_cava.pid'
 CACHE_CAVA_LCK='/dev/shm/hyprlock_cava.lck'
+CACHE_SPINE_L='/dev/shm/hyprlock_spine_left'
+CACHE_SPINE_R='/dev/shm/hyprlock_spine_right'
+CACHE_SPINE_CLR='/dev/shm/hyprlock_spine.colors'
 # <====================================================================>
 mode="$1"; shift
 # <====================================================================>
@@ -66,7 +69,7 @@ mode="$1"; shift
 stop_cava() {
     if [ -f "$CACHE_CAVA_PID" ]; then
         read -r c_pid 2>/dev/null < "$CACHE_CAVA_PID"
-        rm -f "$CACHE_CAVA_PID" "$CACHE_CAVA_OUT"
+        rm -f "$CACHE_CAVA_PID" "$CACHE_CAVA_OUT" "$CACHE_SPINE_L" "$CACHE_SPINE_R"
         [ -n "$c_pid" ] && kill "$c_pid" 2>/dev/null
         pkill -f "$CACHE_CAVA_CFG" 2>/dev/null
         rmdir "$CACHE_CAVA_LCK" 2>/dev/null
@@ -117,9 +120,71 @@ ensure_cava() {
                 pkill -P $$ 2>/dev/null
                 break
             fi
-            printf "%s\n" "$line" > "$4"
+            printf "%s\n" "$line" > "${4}.$$" && mv -f "${4}.$$" "$4"
+            if [[ -f "$5" && -f "$6" ]]; then
+                IFS="	" read -r _sp_pri _sp_ter _sp_rem < "$6"
+                awk -F '\t' \
+                    -v cava="$line" -v rows="$7" -v cols="$8" -v min_h="$9" \
+                    -v pri="$_sp_pri" -v ter="$_sp_ter" -v rem="$_sp_rem" \
+                    -v out_l="${10}" -v out_r="${11}" \
+                    -v cell='▓▒░▒▓' -v peak_l='▌' -v peak_r='▐' \
+                    -v prog='▓▓' -v prog_l='▌▶' -v prog_r='◀▐' \
+                    -v side_t='▁▁▁▁▁' -v side_b='▔▔▔▔▔' '
+                    $1 == "Playing" {
+                        rows += 0; cols += 0; min_h += 0
+                        if (min_h < 1) min_h = 1
+                        b[0] = ""; bt[0] = ""; bb[0] = ""; prog_body = ""
+                        for (c = 1; c < cols; c++) {
+                            b[c] = b[c - 1] cell; bt[c] = bt[c - 1] side_t; bb[c] = bb[c - 1] side_b; prog_body = prog_body prog
+                        }
+                        for (h = min_h; h <= cols; h++) {
+                            bar_l[h] = b[h - 1] peak_l; bar_r[h] = peak_r b[h - 1]
+                        }
+                        prog_l_str = prog_body prog_l; prog_r_str = prog_r prog_body
+                        pos = $2 + 0; len = ($3 > 0 ? $3 : 1); ratio = pos / len
+                        if (ratio < 0.0) ratio = 0.0; else if (ratio > 1.0) ratio = 1.0
+                        prog_row = int(ratio * (rows - 1) + 1.5)
+                        if (prog_row < 1) prog_row = 1; else if (prog_row > rows) prog_row = rows
+                        s_rem = "<span foreground=\x27" rem "\x27>"; s_pri = "<span foreground=\x27" pri "\x27>"
+                        s_ter = "<span foreground=\x27" ter "\x27>"; s_end = "</span>\n"
+                        n_cava = split(cava, cv, ";")
+                        h = (rows <= n_cava) ? min_h + int(cv[rows]) : min_h
+                        if (h < min_h) h = min_h; else if (h > cols) h = cols
+                        if (prog_row == rows) {
+                            ol = s_ter bt[h - 1] s_end s_ter prog_l_str s_end
+                            or_ = s_ter bt[h - 1] s_end s_ter prog_r_str s_end
+                        } else {
+                            ol = s_rem bt[h - 1] s_end s_rem bar_l[h] s_end
+                            or_ = s_rem bt[h - 1] s_end s_rem bar_r[h] s_end
+                            for (r = rows - 1; r > prog_row; r--) {
+                                h = (r <= n_cava) ? min_h + int(cv[r]) : min_h
+                                if (h < min_h) h = min_h; else if (h > cols) h = cols
+                                ol = ol s_rem bar_l[h] s_end; or_ = or_ s_rem bar_r[h] s_end
+                            }
+                            ol = ol s_ter prog_l_str s_end; or_ = or_ s_ter prog_r_str s_end
+                        }
+                        if (prog_row == 1) {
+                            h = (1 <= n_cava) ? min_h + int(cv[1]) : min_h
+                            if (h < min_h) h = min_h; else if (h > cols) h = cols
+                            ol = ol s_ter bb[h - 1] s_end; or_ = or_ s_ter bb[h - 1] s_end
+                        } else {
+                            for (r = prog_row - 1; r >= 1; r--) {
+                                h = (r <= n_cava) ? min_h + int(cv[r]) : min_h
+                                if (h < min_h) h = min_h; else if (h > cols) h = cols
+                                ol = ol s_pri bar_l[h] s_end; or_ = or_ s_pri bar_r[h] s_end
+                            }
+                            ol = ol s_pri bb[h - 1] s_end; or_ = or_ s_pri bb[h - 1] s_end
+                        }
+                        printf "%s", ol > (out_l ".tmp"); close(out_l ".tmp")
+                        printf "%s", or_ > (out_r ".tmp"); close(out_r ".tmp")
+                        exit
+                    }
+                ' "$5" 2>/dev/null
+                [[ -f "${10}.tmp" ]] && mv -f "${10}.tmp" "${10}"
+                [[ -f "${11}.tmp" ]] && mv -f "${11}.tmp" "${11}"
+            fi
         done
-    ' _ "$CACHE_CAVA_CFG" "$hl_pid" "$CACHE_CAVA_PID" "$CACHE_CAVA_OUT" </dev/null >/dev/null 2>&1 &
+    ' _ "$CACHE_CAVA_CFG" "$hl_pid" "$CACHE_CAVA_PID" "$CACHE_CAVA_OUT" "$CACHE_STATE" "$CACHE_SPINE_CLR" "$cava_bars" "$cava_cols" "$cava_min" "$CACHE_SPINE_L" "$CACHE_SPINE_R" </dev/null >/dev/null 2>&1 &
     printf '%s\n' "$!" > "${CACHE_CAVA_PID}.$$" && mv -f "${CACHE_CAVA_PID}.$$" "$CACHE_CAVA_PID"
     rmdir "$CACHE_CAVA_LCK" 2>/dev/null
 }
@@ -260,9 +325,20 @@ case "$mode" in
         c_ter="#${3}"
         c_rem="#${4}"
         [ ! -f "$CACHE_STATE" ] && { stop_cava; exit 0; }
+        clr_val="${c_pri}	${c_ter}	${c_rem}"
+        cur_clr=''
+        [ -f "$CACHE_SPINE_CLR" ] && read -r cur_clr 2>/dev/null < "$CACHE_SPINE_CLR"
+        [ "$clr_val" != "$cur_clr" ] && printf '%s\n' "$clr_val" > "${CACHE_SPINE_CLR}.$$" && mv -f "${CACHE_SPINE_CLR}.$$" "$CACHE_SPINE_CLR"
         read -r status _ 2>/dev/null < "$CACHE_STATE"
         if [ "$status" = 'Playing' ]; then
             ensure_cava
+            if [ "$side" = 'left' ] && [ -f "$CACHE_SPINE_L" ]; then
+                cat "$CACHE_SPINE_L"
+                exit 0
+            elif [ "$side" = 'right' ] && [ -f "$CACHE_SPINE_R" ]; then
+                cat "$CACHE_SPINE_R"
+                exit 0
+            fi
             cava_line=''
             [ -f "$CACHE_CAVA_OUT" ] && read -r cava_line 2>/dev/null < "$CACHE_CAVA_OUT"
         elif [ "$status" = 'Paused' ]; then

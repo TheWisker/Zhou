@@ -14,6 +14,7 @@
 --  [Imports] Lua:
 -- ===========================>
 local format = string.format
+local timer = hl.timer
 -- ===========================>
 --  [Imports] Hyprland:
 -- ===========================>
@@ -34,24 +35,32 @@ local this = {}
 -- ===========================>
 --  Timer & concurrency tracker
 -- ===========================>
+local hide_timer = nil
+local hide_seq = 0
+-- ===========================>
 local function trigger_osd(updates)
-    -- Uses $$ (PID of the current dash instance) to ensure only the latest timer hides the bar
+    hide_seq = hide_seq + 1
+    local seq = hide_seq
+    if hide_timer then
+        hide_timer:stop()
+        hide_timer = nil
+    end
     local template = [[sh -c '
         %s
         ironbar bar osd-bar show >/dev/null 2>&1
-        (
-            echo $$ > /dev/shm/ironbar_osd.pid
-            sleep %s
-            if [ "$(cat /dev/shm/ironbar_osd.pid 2>/dev/null)" = "$$" ]; then
-                ironbar bar osd-bar hide >/dev/null 2>&1
-                ironbar var set show_osd_message 0 >/dev/null 2>&1
-                ironbar var set show_osd_volume 0 >/dev/null 2>&1
-                ironbar var set show_osd_caps 0 >/dev/null 2>&1
-                ironbar var set show_osd_num 0 >/dev/null 2>&1
-            fi
-        ) &
     ']]
-    return dispatch(exec(format(template, updates, OSD_TIMEOUT)))
+    dispatch(exec(format(template, updates)))
+    hide_timer = timer(function()
+        if seq ~= hide_seq then return end
+        hide_timer = nil
+        dispatch(exec([[sh -c '
+            ironbar bar osd-bar hide >/dev/null 2>&1
+            ironbar var set show_osd_message 0 >/dev/null 2>&1
+            ironbar var set show_osd_volume 0 >/dev/null 2>&1
+            ironbar var set show_osd_caps 0 >/dev/null 2>&1
+            ironbar var set show_osd_num 0 >/dev/null 2>&1
+        ']]))
+    end, { timeout = OSD_TIMEOUT * 1000, type = 'oneshot' })
 end
 -- ===========================>
 -- [Functions] OSD:

@@ -16,7 +16,7 @@
 #  [Variables] State:
 # <====================================>
 TIMER_PID_FILE="/dev/shm/ironbar_tray_timer.pid"
-ACTION="$1"; TIME="$2"
+ACTION="$1"; TIME="${2:-0}"
 # <====================================>
 #  [Functions] Tray:
 # <====================================>
@@ -57,12 +57,15 @@ open_tray() {
         rm -f "$TIMER_PID_FILE"
     fi
     # Spawn timer if specified
-    if [ "$TIME" -ne '0' ]; then
+    if [ "$TIME" -gt '0' ] 2>/dev/null; then
+        local token="$$.$(date +%s%N)"
+        printf '%s\n' "$token" > "$TIMER_PID_FILE"
         (
-            sleep $TIME
-            close_tray
+            sleep "$TIME"
+            cur=''
+            [ -f "$TIMER_PID_FILE" ] && read -r cur 2>/dev/null < "$TIMER_PID_FILE"
+            [ "$cur" = "$token" ] && close_tray
         ) &
-        printf '%s\n' "$!" > "$TIMER_PID_FILE"
     fi
 }
 # <====================================>

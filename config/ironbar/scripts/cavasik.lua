@@ -109,12 +109,7 @@ return function(cr, width, height)
         end
         colors_loaded = true
     end
-    -- Smooth easing for progress bar (mult is faster than div)
-    local percent_str = ironbar:var_get("media_percent")
-    local target_percent = tonumber(percent_str) or 0
-    current_visual_progress = (current_visual_progress * 0.85) + (target_percent * 0.15)
-    local split_ratio = math_max(0, math_min(1, current_visual_progress * 0.01))
-    -- Poll media_active ironvar
+    -- Poll media_active ironvar before doing any per-frame easing
     render_frame = render_frame + 1
     if (not media_active_known) or (render_frame % MEDIA_CHECK_EVERY == 0) then
         local ma = ironbar:var_get("media_active")
@@ -127,6 +122,11 @@ return function(cr, width, height)
     end
     -- Ancestor is hidden by show_if in this state so skip the whole draw
     if not media_active then return end
+    -- Smooth easing for progress bar (mult is faster than div)
+    local percent_str = ironbar:var_get("media_percent")
+    local target_percent = tonumber(percent_str) or 0
+    current_visual_progress = (current_visual_progress * 0.85) + (target_percent * 0.15)
+    local split_ratio = math_max(0, math_min(1, current_visual_progress * 0.01))
     --  Persistent FIFO handle (non-blocking open, non-blocking EOF)
     if not fifo_handle then
         fifo_handle = open_cava_reader()

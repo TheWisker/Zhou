@@ -111,6 +111,10 @@ local function update_power_metrics()
     cached_watts = math_max(1.0, math_min(MAX_WATTS_RANGE, watts))
 end
 -- <=============================================================>
+--  Pre-allocated render target color (zero-GC)
+-- <=============================================================>
+local target_color = { 0.5, 0.5, 0.5, 1.0 }
+-- <=============================================================>
 --  [Sequential] Battery:
 -- <=============================================================>
 --  Render Loop
@@ -140,7 +144,6 @@ return function(cr, width, height)
     end
 
     local target_speed = 0.0
-    local target_color = { 0.5, 0.5, 0.5, 1.0 }
 
     -- Normalize usage from 0.0 to 1.0 based on MAX_WATTS_RANGE ceiling
     local usage_ratio = cached_watts / MAX_WATTS_RANGE
@@ -158,11 +161,17 @@ return function(cr, width, height)
     elseif cached_status == "Charging" then
         -- Negative speed = Upwards cascade (Charging)
         target_speed = -(MIN_ANIMATION_SPEED + (usage_ratio * speed_range))
-        target_color = { color_active[1], color_active[2], color_active[3], 1.0 }
+        target_color[1] = color_active[1]
+        target_color[2] = color_active[2]
+        target_color[3] = color_active[3]
+        target_color[4] = 1.0
     else
         -- Full (Static or extremely slow baseline)
         target_speed = 0.0
-        target_color = { color_inactive[1], color_inactive[2], color_inactive[3], 1.0 }
+        target_color[1] = color_inactive[1]
+        target_color[2] = color_inactive[2]
+        target_color[3] = color_inactive[3]
+        target_color[4] = 1.0
     end
 
     -- Smooth interpolations to prevent visual jumping

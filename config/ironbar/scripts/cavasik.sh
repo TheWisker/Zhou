@@ -39,8 +39,15 @@ start_cava() {
         read -r c_pid 2>/dev/null < "$CACHE_CAVA"
         [ -n "$c_pid" ] && [ -d "/proc/$c_pid" ] && return 0
     fi
-    # Get active sink monitor
-    ACTIVE_SINK="$(pactl get-default-sink).monitor"
+    # Get active sink monitor (wait briefly if PipeWire is still initializing)
+    local sink='' tries=0
+    while [ "$tries" -lt 10 ]; do
+        sink="$(pactl get-default-sink 2>/dev/null)"
+        [ -n "$sink" ] && [ "$sink" != '@DEFAULT_SINK@' ] && break
+        tries=$((tries + 1))
+        sleep 0.3
+    done
+    ACTIVE_SINK="${sink}.monitor"
     # Write Cava config to RAM
     cat <<EOF > /tmp/cavasik_raw.conf
 [general]
@@ -71,15 +78,22 @@ start_percent_loop() {
         [ -n "$p_pid" ] && [ -d "/proc/$p_pid" ] && return 0
     fi
     (
+        tab="$(printf '\t')"
         while true; do
-            # Get position and lenght
-            POS="$(playerctl position 2>/dev/null)"
-            LEN="$(playerctl metadata mpris:length 2>/dev/null)"
+            # Get position and length in one IPC call
+            raw="$(playerctl metadata --format "{{position}}${tab}{{mpris:length}}" 2>/dev/null)"
+            POS="${raw%%"$tab"*}"
+            LEN="${raw#*"$tab"}"
             # Compute percentage completed and set it in Ironbar
-            if [ -n "$POS" ] && [ -n "$LEN" ] && [ "$LEN" -gt 0 ]; then
-                PERCENT="$(awk -v p="$POS" -v l="$LEN" 'BEGIN { printf "%.2f", (p / (l / 1000000)) * 100 }')"
-                ironbar var set media_percent "$PERCENT" >/dev/null 2>&1
-            fi
+            case "$POS:$LEN" in
+                ''|*:|*[!0-9.]*:*|*:''|*:*[!0-9]*) ;;
+                *)
+                    if [ "$LEN" -gt 0 ] 2>/dev/null; then
+                        PERCENT="$(awk -v p="$POS" -v l="$LEN" 'BEGIN { printf "%.2f", (p / (l / 1000000)) * 100 }')"
+                        ironbar var set media_percent "$PERCENT" >/dev/null 2>&1
+                    fi
+                    ;;
+            esac
             sleep 2
         done
     ) &
@@ -99,9 +113,12 @@ stop_percent_loop() {
 #  Get and update metadata
 # <======================================================>
 update_metadata() {
-    TITLE="$(playerctl metadata --format '{{ title }}' 2>/dev/null)"
-    ARTIST="$(playerctl metadata --format '{{ artist }}' 2>/dev/null)"
-    ART="$(playerctl metadata --format '{{ mpris:artUrl }}' 2>/dev/null)"
+    tab="$(printf '\t')"
+    raw="$(playerctl metadata --format "{{ title }}${tab}{{ artist }}${tab}{{ mpris:artUrl }}" 2>/dev/null)"
+    TITLE="${raw%%"$tab"*}"
+    rest="${raw#*"$tab"}"
+    ARTIST="${rest%%"$tab"*}"
+    ART="${rest#*"$tab"}"
     if [ -n "$ART" ]; then
         old_hash=''
         new_hash=''
@@ -192,7 +209,7 @@ trap 'cleanup; exit 0' INT TERM EXIT
 # <======================================================>
 (
     while true; do
-        if ! pidof -s ironbar >/dev/null; then
+        if ! pgrep -x ironbard >/dev/null && ! pidof -s ironbar >/dev/null; then
             kill -TERM $$ 2>/dev/null
             exit 0
         fi

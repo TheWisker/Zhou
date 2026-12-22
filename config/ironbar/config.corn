@@ -207,7 +207,7 @@ let {
     {
       type = "custom" name = "cavasik-custom"
       show_if = "#media_active"
-      tooltip = "{{2000:playerctl metadata title}}"
+      tooltip = "#media_title"
       bar = [
         {
           type = "box"

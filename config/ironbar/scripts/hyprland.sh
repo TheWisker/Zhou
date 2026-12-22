@@ -250,7 +250,7 @@ trap 'cleanup; exit 0' INT TERM EXIT
 # <=====================================================================>
 (
     while true; do
-        if ! pidof -s ironbar >/dev/null; then
+        if ! pgrep -x ironbard >/dev/null && ! pidof -s ironbar >/dev/null; then
             kill -TERM $$ 2>/dev/null
             exit 0
         fi
