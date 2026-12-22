@@ -492,23 +492,35 @@ local fx_shaders = {
   { name = 'Posterize', file = 'posterize.glsl' },
   { name = 'CRT',       file = 'crt.glsl' },
 }
-local fx_shader_state = {}
 
 bind(mod .. ' + ALT + E', function()
   -- Get currently active window if any
   local w = get_active_window()
   if not w then return end
-  -- Advance per-window FX shader state: Off -> Luma -> Wavy -> Chroma -> Retro -> Posterize -> CRT -> Off
-  local cur = fx_shader_state[w.address] or 0
-  local nxt = (cur + 1) % (#fx_shaders + 1)
-  if nxt == 0 then
-    hl.plugin.HyprWindowShade.togglewindowshader(shader_path .. fx_shaders[cur].file)
-    osd.message('FX Shader: Off')
-  else
-    hl.plugin.HyprWindowShade.togglewindowshader(shader_path .. fx_shaders[nxt].file)
-    osd.message('FX Shader: ' .. fx_shaders[nxt].name)
+  -- Detect current FX shader directly from window tags (survives reloads, stacks independently)
+  local cur = 0
+  if w.tags then
+    for i, s in ipairs(fx_shaders) do
+      local tag_name = 'shader:' .. shader_path .. s.file
+      for _, t in ipairs(w.tags) do
+        if (t == tag_name) then
+          cur = i
+          break
+        end
+      end
+      if cur ~= 0 then break end
+    end
   end
-  fx_shader_state[w.address] = (nxt == 0) and nil or nxt
+  local nxt = (cur + 1) % (#fx_shaders + 1)
+  if cur ~= 0 then
+    dispatch(window.tag({ window = 'address:' .. w.address, tag = '-shader:' .. shader_path .. fx_shaders[cur].file }))
+  end
+  if nxt ~= 0 then
+    dispatch(window.tag({ window = 'address:' .. w.address, tag = '+shader:' .. shader_path .. fx_shaders[nxt].file }))
+    osd.message('FX Shader: ' .. fx_shaders[nxt].name)
+  else
+    osd.message('FX Shader: Off')
+  end
 end, { description = 'Cycle FX shaders (Luma, Wavy, Chroma, Retro, Posterize, CRT, Off) on focused window' })
 -- =================================================================>
 --  Toggle Privacy Shader (Stacked via +shader tag)

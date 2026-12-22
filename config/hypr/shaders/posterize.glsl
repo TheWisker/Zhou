@@ -13,5 +13,9 @@ void main() {
     col = clamp((col - 0.5) * 1.15 + 0.5, 0.0, 1.0);
     col = floor(col * levels + 0.5) / levels;
 
+    // Subtle printed comic/paper grain
+    float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+    col += grain * 0.06;
+
     fragColor = vec4(clamp(col, 0.0, 1.0) * src.a, src.a);
 }
