@@ -234,6 +234,7 @@ case "$mode" in
         for bat in /sys/class/power_supply/BAT*; do
             if [ -f "${bat}/capacity" ]; then
                 read -r cap 2>/dev/null < "${bat}/capacity"
+                case "$cap" in ''|*[!0-9]*) continue ;; esac
                 read -r status 2>/dev/null < "${bat}/status"
                 [ "$status" = 'Charging' ] && icon="$i_bat_chg" || icon="$i_bat_dis"
                 if [ "$cap" -lt 25 ]; then

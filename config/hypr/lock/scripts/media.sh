@@ -76,9 +76,10 @@ stop_cava() {
 #  Refresh RAM state cache (status, position, length, metadata)
 # <====================================================================>
 update_cache() {
-    raw="$(playerctl metadata --format '{{status}}\t{{position}}\t{{mpris:length}}\t{{title}}\t{{artist}}\t{{mpris:artUrl}}' 2>/dev/null)"
+    tab="$(printf '\t')"
+    raw="$(playerctl metadata --format "{{status}}${tab}{{position}}${tab}{{mpris:length}}${tab}{{title}}${tab}{{artist}}${tab}{{mpris:artUrl}}" 2>/dev/null)"
     [ -z "$raw" ] && { rm -f "$CACHE_STATE" "$CACHE_MONS"; stop_cava; return 1; }
-    printf '%b\n' "$raw" > "${CACHE_STATE}.$$" && mv -f "${CACHE_STATE}.$$" "$CACHE_STATE"
+    printf '%s\n' "$raw" > "${CACHE_STATE}.$$" && mv -f "${CACHE_STATE}.$$" "$CACHE_STATE"
     return 0
 }
 # <====================================================================>

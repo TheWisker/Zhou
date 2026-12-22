@@ -56,8 +56,8 @@ function MonitorRange:new(monitor)
                     local mapped = false
                     for _, monitor_selector in ipairs(hyprsplit.monitor_priority_list) do
                         if
-                            monitor.name == monitor_selector
-                            or monitor.description == monitor_selector
+                            m.name == monitor_selector
+                            or m.description == monitor_selector
                         then
                             mapped = true
                             break
@@ -269,7 +269,7 @@ end
 ---@param args table args.monitor1 and args.monitor2 are required as strings
 ---@return function
 function hyprsplit.dsp.workspace.swap_monitors(args)
-    if not type(args.monitor1) == "string" or not type(args.monitor2) == "string" then
+    if type(args.monitor1) ~= "string" or type(args.monitor2) ~= "string" then
         return function()
             notify_error("swap_monitors: monitor1 and monitor2 of type string are both required")
         end

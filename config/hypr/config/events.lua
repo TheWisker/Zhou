@@ -28,7 +28,6 @@ local wallpaper = require('config.wallpaper')
 on('hyprland.start', function()
     dispatch(exec('hyprpm reload -n'))   -- Ensure plugins are loaded
     dispatch(exec('hypridle'))           -- Idle daemon
-    dispatch(exec('dunst'))              -- Notification daemon
     dispatch(exec('sleep 2 && failsafe-check')) -- Report Btrfs boot rollback if any
     dispatch(exec('systemctl --user start autostart.target'))
     dispatch(exec('systemctl --user start hyprpolkitagent.service'))

@@ -19,14 +19,3 @@ void main() {
 
     fragColor = vec4(outColor, c.a);
 }
-
-
-FIX LUMA WAVY AND IMPROVE CRT, FIX COLORS.LUA AND FINISH RULES.LUA AND ANIMATIONS.LUA. Also could use a shader to show open group.
-
-Use my arrow icons in hyprlock. Finish matugen colors for things.
-
-Test portal and other related things.
-
-Add font package (clock hour font) PKGBUILD to our repo.
-
-add keybind to toggle opacity for current window.

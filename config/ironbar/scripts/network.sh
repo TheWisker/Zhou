@@ -87,7 +87,7 @@ case "$1" in
     ;;
     "iwgtk"|"impala")
         if command -v impala >/dev/null 2>&1; then
-            kitty --class impala --title impala -e impala &
+            kitty -o confirm_os_window_close=0 --class impala --title impala -e impala &
         elif command -v iwgtk >/dev/null 2>&1; then
             iwgtk &
         fi

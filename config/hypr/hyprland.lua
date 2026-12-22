@@ -23,4 +23,10 @@ require('config.settings')
 require('config.animations')
 require('config.rules')
 require('config.keybinds')
+local colors = require('config.colors')
+local f = io.open(colors.template_path, 'r')
+if f then
+    f:close()
+    colors:refresh()
+end
 -- =========================================================>

@@ -71,13 +71,13 @@ local apps = {
   code_editor = 'code',
   web_browser = 'firefox',
   file_manager = 'thunar',
-  calculator = 'qalculate',
+  calculator = 'qalculate-gtk',
   music_player = 'g4music',
   game_launcher = 'cartridges',
   audio_manager = 'pavucontrol',
   clipboard_manager = 'copyq show',
-  network_manager = 'iwgtk',
-  system_monitor = 'kitty -e btop',
+  network_manager = 'kitty -o confirm_os_window_close=0 --class impala --title impala -e impala',
+  system_monitor = 'kitty -o confirm_os_window_close=0 -e btop',
   bluetooth_manager = 'blueman-manager',
   color_picker = 'hyprpicker -a -n -f hex -q',
   launcher = 'rofi -modes drun,window,rofipass,filebrowser,run -show drun'
@@ -522,10 +522,12 @@ local function apply_power_mode(target)
   target = (power_state == target) and 0 or target
   -- Cache original settings before we alter them for the first time
   if (power_state == 0) and (target ~= 0) then
-    config_cache.blur = get_config('decoration.blur.enabled') or true
+    local blur = get_config('decoration.blur.enabled')
+    config_cache.blur = (blur == nil) and true or blur
     config_cache.active_opacity = get_config('decoration.active_opacity') or 1.0
     config_cache.inactive_opacity = get_config('decoration.inactive_opacity') or 1.0
-    config_cache.animations = get_config('animations.enabled') or true
+    local anim = get_config('animations.enabled')
+    config_cache.animations = (anim == nil) and true or anim
   end
   -- Update global state
   power_state = target
