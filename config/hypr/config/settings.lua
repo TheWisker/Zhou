@@ -15,6 +15,10 @@
 -- ===================================================================>
 local config = hl.config
 -- ===================================================================>
+--  [Imports] Utils:
+-- ===================================================================>
+local utils = require('config.gears')
+-- ===================================================================>
 --  [Config] General:
 -- ===================================================================>
 config({
@@ -500,4 +504,30 @@ config({
     enforce_barriers = true    -- If enabled, throw a Wayland error when an invalid barrier is received
   }
 })
+-- ===================================================================>
+--  [Overrides] Hostname Specific:
+-- ===================================================================>
+if utils.get_hostname() == 'spectre' then
+  -- Step down heavy GPU decoration effects for Skylake iGPU & battery life
+  config({
+    decoration = {
+      blur = {
+        passes = 1, -- Single kawase pass for lower HD 520 power draw
+        size = 5    -- Smaller blur radius matching single pass
+      },
+      shadow = {
+        range = 12 -- Lighter shadow range on laptop display
+      },
+      glow = {
+        range = 8 -- Lighter inner glow range on laptop display
+      },
+      motion_blur = {
+        enabled = false -- Disable 15-sample motion blur on iGPU
+      },
+      wobble = {
+        enabled = false -- Disable mesh deformation on move/resize
+      }
+    }
+  })
+end
 -- ===================================================================>

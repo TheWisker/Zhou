@@ -35,6 +35,7 @@ on('hyprland.start', function()
     dispatch(exec('awww-daemon --no-cache')) -- Wallpaper daemon (skip stale cache)
     wallpaper:random(true)                   -- Set random wallpaper & immediate matugen update (post_hook starts ironbar)
     dispatch(exec('hyprsunset'))         -- Nightlight filter
+    dispatch(exec('command -v power-refresh >/dev/null && power-refresh')) -- Sync refresh rate with AC/battery state
     dispatch(exec('copyq --start-server')) -- Clipboard history
     dispatch(exec(session.code_restore)) -- Restore session with prompt
 end)
