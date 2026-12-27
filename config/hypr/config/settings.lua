@@ -527,6 +527,9 @@ if utils.get_hostname() == 'spectre' then
       wobble = {
         enabled = false -- Disable mesh deformation on move/resize
       }
+    },
+    cursor = {
+      default_monitor = 'eDP-1' -- Built-in laptop panel
     }
   })
 end

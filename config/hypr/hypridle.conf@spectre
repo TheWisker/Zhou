@@ -56,8 +56,8 @@ listener {
 # <==============================================================>
 listener {
     timeout = 150
-    # Lower panel brightness to save battery while idle
-    on-timeout = brightnessctl -s set 10%
+    # Lower panel brightness to save battery while idle (never brighten if already <=10%)
+    on-timeout = brightnessctl -s; [ $(( $(brightnessctl g) * 100 / $(brightnessctl m) )) -gt 10 ] && brightnessctl set 10%
     # Restore previous panel brightness on activity
     on-resume = brightnessctl -r
     # Respect active idle inhibitors for this rule
